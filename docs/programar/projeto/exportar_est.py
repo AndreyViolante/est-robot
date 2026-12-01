@@ -29,7 +29,7 @@ def _esc(s):
 def _largura(b):
     if b.t == '1004' and b.mode == '2':
         return 178                                       # Mover Tanque Ligado (medido em arquivo da IDE)
-    if b.t in ('1002', '1003', '1004'):
+    if b.t in ('1001', '1002', '1003', '1004'):
         return LARGURA_MOTOR.get(b.mode, 246)
     if b.t.startswith('6'):
         return 111

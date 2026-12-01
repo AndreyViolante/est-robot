@@ -11,13 +11,14 @@ o enviar.carregar marca com a linha que criou cada um (atributo .linha).
 import ast
 
 # blocos que fazem o laço esperar: Esperar, movimentos com quantidade (rotações, graus, segundos) e som
-_ESPERAM = {('1002', m) for m in '345'} | {('1003', m) for m in '345'} | {('1004', m) for m in '345'}
+_ESPERAM = ({('1001', m) for m in '345'} | {('1002', m) for m in '345'}
+            | {('1003', m) for m in '345'} | {('1004', m) for m in '345'})
 # blocos que leem um sensor (ou botão, cronômetro, mensagem): o laço reage a alguma coisa
 _LEEM = ({('3002', m) for m in '12345'} | {('3003', '1'), ('3003', '2'), ('3005', '1'), ('3005', '2'),
          ('3005', '3'), ('3007', '1'), ('3008', '1'), ('3009', '3'), ('3001', '1'), ('5001', '5')}
          | {('2004', m) for m in ('4', '5', '20', '21')} | {('2003', '2'), ('2003', '3')})
-_LIGA = {('1002', '2'), ('1003', '2'), ('1004', '2')}               # Ligado: fica girando
-_DESLIGA = {(t, m) for t in ('1002', '1003', '1004') for m in '1345'}   # Desligado, ou movimento que termina parado
+_LIGA = {('1001', '2'), ('1002', '2'), ('1003', '2'), ('1004', '2')}   # Ligado: fica girando
+_DESLIGA = {(t, m) for t in ('1001', '1002', '1003', '1004') for m in '1345'}   # Desligado, ou termina parado
 _PARA_SEMPRE = ('2003', '33')
 
 

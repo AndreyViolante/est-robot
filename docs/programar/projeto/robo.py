@@ -29,7 +29,8 @@ from blocos import PRETO, AZUL, VERDE, AMARELO, VERMELHO, BRANCO, MARROM
 
 __all__ = ['PRETO', 'AZUL', 'VERDE', 'AMARELO', 'VERMELHO', 'BRANCO', 'MARROM',
            'configurar', 'andar', 're', 'andar_cm', 'girar_direita', 'girar_esquerda', 'virar_direita',
-           'virar_esquerda', 'mover', 'motores', 'parar', 'motor', 'ligar_motor', 'desligar_motor', 'esperar',
+           'virar_esquerda', 'mover', 'motores', 'parar', 'motor', 'ligar_motor', 'desligar_motor',
+           'motor_medio', 'ligar_motor_medio', 'desligar_motor_medio', 'esperar',
            'luz_refletida', 'cor_vista', 'distancia', 'tocado', 'ler', 'guardar',
            'esperar_toque', 'esperar_distancia', 'esperar_luz', 'esperar_cor',
            'mostrar', 'tocar', 'bip', 'luz', 'apagar_luz',
@@ -328,6 +329,31 @@ def ligar_motor(porta: PortaMotor, potencia: float = POTENCIA_PADRAO):
 def desligar_motor(porta: PortaMotor, frear: bool = True):
     """Desliga um motor."""
     return _adiciona(_b.motor_off(_motor(porta), frear))
+
+
+def motor_medio(porta: PortaMotor, potencia: float = POTENCIA_PADRAO, rotacoes: float | None = None,
+                graus: float | None = None, segundos: float | None = None, frear: bool = True):
+    """Gira o motor médio (o menor do kit) sozinho. Igual ao motor(), mas para o motor médio.
+    Ex.: motor_medio('A', 50, graus=180), motor_medio('C', 30, segundos=2)"""
+    dados = [v for v in (rotacoes, graus, segundos) if v is not None]
+    if len(dados) > 1:
+        raise ValueError('use só um: rotacoes=..., graus=... ou segundos=...')
+    p = _motor(porta)
+    if rotacoes is not None:
+        return _adiciona(_b.motor_medio_rot(p, potencia, rotacoes, frear))
+    if segundos is not None:
+        return _adiciona(_b.motor_medio_sec(p, potencia, segundos, frear))
+    return _adiciona(_b.motor_medio_deg(p, potencia, 360 if graus is None else graus, frear))
+
+
+def ligar_motor_medio(porta: PortaMotor, potencia: float = POTENCIA_PADRAO):
+    """Liga um motor médio e deixa ligado."""
+    return _adiciona(_b.motor_medio_on(_motor(porta), potencia))
+
+
+def desligar_motor_medio(porta: PortaMotor, frear: bool = True):
+    """Desliga um motor médio."""
+    return _adiciona(_b.motor_medio_off(_motor(porta), frear))
 
 
 def esperar(segundos: float):

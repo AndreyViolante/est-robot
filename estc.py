@@ -86,7 +86,13 @@ def _laco(hw, dentro, passos):
 _P, _F, _L = (0, PORTA), FLOAT, LOGICO
 PARALELO = '9001'
 MODELOS = {
-    # ---- motores (tipo 0x81 grande, 0x82 com direcao, 0x83 tanque) ----
+    # ---- motores (tipo 0x80 médio, 0x81 grande, 0x82 com direcao, 0x83 tanque) ----
+    # o Motor Médio (1001) é igual ao Grande (1002), só muda o tipo (0x80 em vez de 0x81)
+    ('1001', '1'): _motor(0x80, 1, 1, 2, [_P, (2, _L)]),
+    ('1001', '2'): _motor(0x80, 2, 4, 1, [_P, (1, _F)]),
+    ('1001', '3'): _motor(0x80, 3, 9, 1, [_P, (1, _F), (3, _F), (2, _L)], [0, 2, 3, 1]),
+    ('1001', '4'): _motor(0x80, 4, 9, 1, [_P, (1, _F), (4, _F), (2, _L)], [0, 2, 4, 1]),
+    ('1001', '5'): _motor(0x80, 5, 9, 1, [_P, (1, _F), (5, _F), (2, _L)], [0, 2, 5, 1]),
     ('1002', '1'): _motor(0x81, 1, 1, 2, [_P, (2, _L)]),
     ('1002', '2'): _motor(0x81, 2, 4, 1, [_P, (1, _F)]),
     ('1002', '3'): _motor(0x81, 3, 9, 1, [_P, (1, _F), (3, _F), (2, _L)], [0, 2, 3, 1]),

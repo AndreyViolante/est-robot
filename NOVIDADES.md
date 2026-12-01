@@ -3,6 +3,14 @@
 Cada versão publicada fica em [Releases](https://github.com/AndreyViolante/est-robot/releases).
 O "Atualizar o projeto" mostra daqui o que mudou desde a versão que você tem.
 
+## 0.1.17 (01/12/2026)
+
+- **Motor Médio:** o EST-LAB agora tem o motor médio (o menor do kit), além do motor grande. Em Python:
+  `motor_medio('A', 50, graus=180)`, `ligar_motor_medio(...)` e `desligar_motor_medio(...)`, com as mesmas
+  opções do `motor()` (graus, rotações ou segundos). Também aparece no autocompletar do editor.
+- Ao abrir um programa da IDE (.est) que usa o motor médio, ele agora vira o comando certo; antes virava um
+  bloco vazio. O simulador roda esse motor, e "Salvar para a IDE" devolve o bloco do motor médio.
+
 ## 0.1.16 (24/11/2026)
 
 - **Correção no autocompletar:** o Enter no fim de uma linha como `erro_anterior = erro` trocava `erro` por

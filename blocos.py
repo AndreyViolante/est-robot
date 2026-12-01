@@ -55,6 +55,16 @@ def motor_on(port, power):                                             # Motor G
     return Blk(1002, 2, f'{power}|0|1|360|1', port)
 def motor_off(port, brake=True):                                       # Motor Grande - Desligado
     return Blk(1002, 1, f'50|{0 if brake else 1}|1|360|1', port)
+def motor_medio_deg(port, power, deg, brake=True):                     # Motor Médio - Graus
+    return Blk(1001, 4, f'{power}|{0 if brake else 1}|1|{deg}|1', port)
+def motor_medio_rot(port, power, rot, brake=True):                     # Motor Médio - Rotacoes
+    return Blk(1001, 5, f'{power}|{0 if brake else 1}|1|360|{rot}', port)
+def motor_medio_sec(port, power, sec, brake=True):                     # Motor Médio - Segundos
+    return Blk(1001, 3, f'{power}|{0 if brake else 1}|{sec}|360|1', port)
+def motor_medio_on(port, power):                                       # Motor Médio - Ligado
+    return Blk(1001, 2, f'{power}|0|1|360|1', port)
+def motor_medio_off(port, brake=True):                                 # Motor Médio - Desligado
+    return Blk(1001, 1, f'50|{0 if brake else 1}|1|360|1', port)
 def steer_on(power, steering):                                         # Mover com Direcao - Ligado
     return Blk(1003, 2, f'{power}|{steering}|0|1|360|1', MOTORS)
 def steer_rot(power, rot, steering=0, brake=True):                     # Mover com Direcao - Rotacoes

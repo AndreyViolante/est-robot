@@ -34,6 +34,9 @@ mostrar(giroscopio(3))""", 3, 'livre', lambda r: r['tela'][-1] in ('4', '3', '5'
     ('graus do motor: uma volta = 360', """zerar_motor('B')
 motor('B', 50, graus=360)
 mostrar(graus_do_motor('B'))""", 5, 'livre', lambda r: perto(r['tela'][-1], 360, 3)),
+    ('motor médio: gira o motor B meia volta', """zerar_motor('B')
+motor_medio('B', 50, graus=180)
+mostrar(graus_do_motor('B'))""", 5, 'livre', lambda r: perto(r['tela'][-1], 180, 3)),
     ('rotações do motor: andar 2 rotações', """andar(rotacoes=2)
 mostrar(rotacoes_do_motor('C'))""", 6, 'livre', lambda r: perto(r['tela'][-1], 2, 0.05)),
     ('zerar o motor no meio do caminho', """andar(rotacoes=1)

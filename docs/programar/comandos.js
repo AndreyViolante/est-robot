@@ -20,6 +20,9 @@
     ['motor', "motor('«A»', 50, graus=180)", 'gira um motor sozinho'],
     ['ligar_motor', "ligar_motor('«A»', 50)", 'liga um motor e deixa ligado'],
     ['desligar_motor', "desligar_motor('«A»')", 'desliga um motor'],
+    ['motor_medio', "motor_medio('«A»', 50, graus=180)", 'gira o motor médio (o menor) sozinho'],
+    ['ligar_motor_medio', "ligar_motor_medio('«A»', 50)", 'liga um motor médio e deixa ligado'],
+    ['desligar_motor_medio', "desligar_motor_medio('«A»')", 'desliga um motor médio'],
     ['configurar', 'configurar(roda_cm=«5.6»)', 'ajusta o robô só neste programa'],
     ['esperar', 'esperar(«1»)', 'espera alguns segundos'],
     // sensores

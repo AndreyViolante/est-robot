@@ -21,7 +21,7 @@ CONTA = {'1': '+', '2': '-', '3': '*', '4': '/'}
 CORES = {'1': 'PRETO', '2': 'AZUL', '3': 'VERDE', '4': 'AMARELO', '5': 'VERMELHO', '6': 'BRANCO', '7': 'MARROM'}
 CORES_LUZ = {'0': 'azul', '1': 'roxo', '2': 'vermelho'}
 SAIDA_DE_1_BYTE = {('3002', '1'), ('3008', '1'), ('3001', '1')}       # a tela mostra com uma conta a mais
-NOMES_DE_BLOCO = {'1002': 'Motor Grande', '1003': 'Mover com Direção', '1004': 'Mover Tanque', '1005': 'Tela',
+NOMES_DE_BLOCO = {'1001': 'Motor Médio', '1002': 'Motor Grande', '1003': 'Mover com Direção', '1004': 'Mover Tanque', '1005': 'Tela',
                   '1006': 'Som', '1007': 'Luz', '2002': 'Esperar', '2003': 'Repetir', '2004': 'Decisão (Switch)',
                   '3002': 'Sensor de Cor', '3003': 'Giroscópio', '3005': 'Rotação do Motor', '3007': 'Cronômetro',
                   '4001': 'Variável', '4004': 'Lógica', '4005': 'Matemática', '4006': 'Arredondar',
@@ -446,6 +446,20 @@ class _Tradutor:
         if not quanto:
             return False
         self.emitir(f'motor({p}, {_numero(b.param(1))}, {quanto[0]}={_numero(b.param(quanto[1]))}{frear})', nivel)
+
+    def _b1001(self, b, m, nivel):                    # Motor Médio (igual ao Grande, mas o motor menor)
+        p = repr(str(b.port).strip().upper())
+        frear = '' if b.param(2).strip() == '0' else ', frear=False'
+        if b.wires:
+            return self.sem_comando(b, nivel, 'com valor ligado por fio, ainda sem comando no EST-LAB')
+        if m == '1':
+            return self.emitir(f'desligar_motor_medio({p}{frear})', nivel)
+        if m == '2':
+            return self.emitir(f'ligar_motor_medio({p}, {_numero(b.param(1))})', nivel)
+        quanto = {'3': ('segundos', 3), '4': ('graus', 4), '5': ('rotacoes', 5)}.get(m)
+        if not quanto:
+            return False
+        self.emitir(f'motor_medio({p}, {_numero(b.param(1))}, {quanto[0]}={_numero(b.param(quanto[1]))}{frear})', nivel)
 
     def _b1003(self, b, m, nivel):                    # Mover com Direção: só sem curva, com o Mover Tanque
         direcao = _numero(b.param(2))
