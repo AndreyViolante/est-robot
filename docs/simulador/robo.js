@@ -375,9 +375,23 @@ class Robo {
       if (d.b(5)) this.tela = [];
       const item = {texto: d.texto(0), x: d.b(6), y: d.b(7)};
       // o texto novo cobre o que estava no mesmo lugar: num laço com painel() a lista não cresce sem fim
-      this.tela = this.tela.filter(o => o.x !== item.x || o.y !== item.y);
+      this.tela = this.tela.filter(o => o.texto === undefined || o.x !== item.x || o.y !== item.y);
       this.tela.push(item);
       if (this.tela.length > 100) this.tela.splice(0, this.tela.length - 100);
+      this.telaVersao++;
+      return null;
+    }
+    if (tipo === 1 && modo >= 3 && modo <= 5) {
+      // desenhos (tela de 178 x 128): limpar, coordenadas, [cheio], cor (0 preto, 1 branco)
+      if (d.b(0)) this.tela = [];
+      let item;
+      if (modo === 3) item = {forma: 'reta', x1: d.b(1), y1: d.b(2), x2: d.b(3), y2: d.b(4), branco: d.b(5) !== 0};
+      else if (modo === 4) item = {forma: 'circulo', x: d.b(1), y: d.b(2), raio: d.b(3), cheio: d.b(4) !== 0,
+                                   branco: d.b(5) !== 0};
+      else item = {forma: 'retangulo', x: d.b(1), y: d.b(2), largura: d.b(3), altura: d.b(4), cheio: d.b(5) !== 0,
+                   branco: d.b(6) !== 0};
+      this.tela.push(item);
+      if (this.tela.length > 300) this.tela.splice(0, this.tela.length - 300);
       this.telaVersao++;
       return null;
     }

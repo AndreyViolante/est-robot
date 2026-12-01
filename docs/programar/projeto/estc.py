@@ -109,6 +109,13 @@ MODELOS = {
     # ---- tela, som e luz (escrita interna 0x33: 1 tela, 2 som, 4 luz) ----
     ('1005', '1'): Modelo([(0, TEXTO), (18, SAIDA_B, 1), (1, _L), (6, BYTE), (7, BYTE), (16, _L), (17, BYTE)],
                           [0, 1, 6, 7, 16, 17], [_interno(1, 1, 10, 0)]),
+    # tela - desenhos (tabela da IDE; conferidos na tela do robô em 2026-12-01): limpar, coordenadas, cheio, cor
+    ('1005', '3'): Modelo([(1, _L), (8, BYTE), (9, BYTE), (10, BYTE), (11, BYTE), (16, _L)],          # reta
+                          [1, 8, 9, 10, 11, 16], [_interno(1, 3, 6, 1)]),
+    ('1005', '4'): Modelo([(1, _L), (6, BYTE), (7, BYTE), (12, BYTE), (15, _L), (16, _L)],            # círculo
+                          [1, 6, 7, 12, 15, 16], [_interno(1, 4, 6, 1)]),
+    ('1005', '5'): Modelo([(1, _L), (6, BYTE), (7, BYTE), (13, BYTE), (14, BYTE), (15, _L), (16, _L)],  # retângulo
+                          [1, 6, 7, 13, 14, 15, 16], [_interno(1, 5, 7, 1)]),
     ('1006', '3'): Modelo([(3, _F), (4, _F), (5, _F), (6, _L)], [3, 4, 5, 6], [_interno(2, 1, 13, 3)]),
     ('1007', '1'): Modelo([], [], [(0x33, [_b(4), _b(0), _b(0), ('raw', FIO_VAZIO)])]),
     ('1007', '2'): Modelo([(1, BYTE), (2, _L)], [1, 2], [_interno(4, 1, 2, 1)]),

@@ -76,6 +76,19 @@ def motors_off(brake=True):                                            # Mover c
 def display(text, x=0, y=0, clear=True):                               # Tela - texto
     p = DISPLAY_PARAMS.split('|'); p[0] = '0' if clear else '1'; p[5] = str(x); p[6] = str(y)
     return Blk(1005, 1, '|'.join(p), text)
+def _draw_params(clear, fill, white):
+    p = DISPLAY_PARAMS.split('|')
+    p[0] = '0' if clear else '1'; p[14] = '0' if fill else '1'; p[15] = '0' if white else '1'
+    return p
+def draw_line(x1, y1, x2, y2, clear=False, white=False):               # Tela - reta
+    p = _draw_params(clear, False, white); p[7], p[8], p[9], p[10] = str(x1), str(y1), str(x2), str(y2)
+    return Blk(1005, 3, '|'.join(p), ' ')
+def draw_circle(x, y, r, fill=False, clear=False, white=False):        # Tela - círculo
+    p = _draw_params(clear, fill, white); p[5], p[6], p[11] = str(x), str(y), str(r)
+    return Blk(1005, 4, '|'.join(p), ' ')
+def draw_rect(x, y, w, h, fill=False, clear=False, white=False):       # Tela - retângulo
+    p = _draw_params(clear, fill, white); p[5], p[6], p[12], p[13] = str(x), str(y), str(w), str(h)
+    return Blk(1005, 5, '|'.join(p), ' ')
 def display_val(src, out, x=0, y=0, clear=True):                       # Tela - valor ligado por fio
     b = display('0', x, y, clear); b.wires.append((0, src, out)); return b
 def sound_tone(freq=440, sec=1, volume=100):                           # Som - tocar tom

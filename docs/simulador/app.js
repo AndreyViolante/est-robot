@@ -1098,7 +1098,30 @@ function desenharLcd(forcar) {
   c.fillStyle = s.getPropertyValue('--lcd-fg').trim();
   c.font = 'bold 30px Consolas, "Cascadia Mono", monospace';
   c.textBaseline = 'top';
-  for (const item of robo.tela) c.fillText(item.texto, item.x * 2, item.y * 2 + 2);   // a tela tem 128 x 64 pontos
+  const tinta = c.fillStyle, fundo = s.getPropertyValue('--lcd-bg').trim();
+  // desenhos (reta, circulo, retangulo) em pontos da tela do robô, 178 x 128, com a mesma escala nos dois sentidos
+  const k = Math.min(lcd.width / 178, lcd.height / 128), ox = (lcd.width - 178 * k) / 2, oy = (lcd.height - 128 * k) / 2;
+  const X = v => ox + v * k, Y = v => oy + v * k;
+  for (const item of robo.tela) {
+    if (item.texto !== undefined) {
+      c.fillStyle = tinta;
+      c.fillText(item.texto, item.x * 2, item.y * 2 + 2);   // o texto usa outra escala (y de 0 a 40, 3 linhas)
+      continue;
+    }
+    const cor = item.branco ? fundo : tinta;
+    c.fillStyle = cor; c.strokeStyle = cor; c.lineWidth = Math.max(1, k);
+    c.beginPath();
+    if (item.forma === 'reta') {
+      c.moveTo(X(item.x1), Y(item.y1)); c.lineTo(X(item.x2), Y(item.y2)); c.stroke();
+    } else if (item.forma === 'circulo') {
+      c.arc(X(item.x), Y(item.y), Math.max(item.raio * k, 0.5), 0, 2 * Math.PI);
+      if (item.cheio) c.fill(); else c.stroke();
+    } else {
+      c.rect(X(item.x), Y(item.y), item.largura * k, item.altura * k);
+      if (item.cheio) c.fill(); else c.stroke();
+    }
+  }
+  c.fillStyle = tinta;
 }
 
 function linhaSensor(p, s) {
@@ -2072,7 +2095,7 @@ function verificarDesafio() {
   const r = desafio.verificar(prova, {
     t: tSim, x: robo.x, y: robo.y, frente: robo.ponto(robo.config.corpo.frente, 0), parado: tSim - ultimoMovimento,
     terminou: estado === 'terminou', batidas: robo.batidas, pista, sobreVermelho: !!pista.vermelhos && sobreVermelho(),
-    luz: robo.luz, sons: sonsTocados, tela: robo.tela.map(o => o.texto),
+    luz: robo.luz, sons: sonsTocados, tela: robo.tela.filter(o => o.texto !== undefined).map(o => o.texto),
   });
   if (!r) return;
   prova.resultado = r;

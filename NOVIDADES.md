@@ -3,6 +3,15 @@
 Cada versão publicada fica em [Releases](https://github.com/AndreyViolante/est-robot/releases).
 O "Atualizar o projeto" mostra daqui o que mudou desde a versão que você tem.
 
+## 0.1.18 (01/12/2026)
+
+- **Desenhos na tela do robô:** `circulo(x, y, raio)`, `reta(x1, y1, x2, y2)` e `retangulo(x, y, largura,
+  altura)`, com `cheio=True` para pintar por dentro, `branco=True` para desenhar em branco e `limpar=True` para
+  apagar a tela antes. A tela tem 178 x 128 pontos (`TELA_LARGURA`, `TELA_ALTURA`), com o (0, 0) no canto de cima
+  à esquerda. Dá para fazer rostos, placares e setas. Conferido na tela do robô.
+- O simulador desenha essas formas na telinha do robô, e os programas da IDE (.est) com os blocos de desenho da
+  Tela viram esses comandos (e "Salvar para a IDE" devolve os mesmos blocos).
+
 ## 0.1.17 (01/12/2026)
 
 - **Motor Médio:** o EST-LAB agora tem o motor médio (o menor do kit), além do motor grande. Em Python:

@@ -33,7 +33,8 @@ __all__ = ['PRETO', 'AZUL', 'VERDE', 'AMARELO', 'VERMELHO', 'BRANCO', 'MARROM',
            'motor_medio', 'ligar_motor_medio', 'desligar_motor_medio', 'esperar',
            'luz_refletida', 'cor_vista', 'distancia', 'tocado', 'ler', 'guardar',
            'esperar_toque', 'esperar_distancia', 'esperar_luz', 'esperar_cor',
-           'mostrar', 'tocar', 'bip', 'luz', 'apagar_luz',
+           'mostrar', 'reta', 'circulo', 'retangulo', 'TELA_LARGURA', 'TELA_ALTURA',
+           'tocar', 'bip', 'luz', 'apagar_luz',
            'para_sempre', 'repetir', 'repetir_ate', 'repetir_ate_luz', 'repetir_ate_cor',
            'se', 'se_ver_cor', 'se_tocado', 'se_distancia', 'se_luz', 'senao', 'limite',
            'melodia', 'botao_apertado', 'esperar_botao', 'ao_mesmo_tempo', 'tarefa', 'painel', 'ajustando',
@@ -741,6 +742,42 @@ def mostrar(texto: str | float | Valor, linha: Linha = 1, x: int = 0, limpar: bo
             texto = texto + 0        # a tela converte numero de 4 bytes em texto; leituras de 1 byte passam por uma conta
         return _adiciona(_b.display_val(texto.bloco, texto.saida, x, y, limpar))
     return _adiciona(_b.display(_ascii(texto), x, y, limpar))
+
+
+# Desenhos na tela: ela tem 178 x 128 pontos, com o (0, 0) no canto de cima à esquerda (o centro é 89, 64).
+# A cor é preta; branco=True desenha em branco (ex.: um brilho dentro de uma bolinha preta).
+TELA_LARGURA, TELA_ALTURA = 178, 128
+
+
+def _ponto(nome, valor, maximo):
+    if isinstance(valor, bool) or not isinstance(valor, (int, float)):
+        raise TypeError(f'{nome} precisa ser um número, ex.: {nome}=50')
+    if not 0 <= valor <= maximo:
+        raise ValueError(f'{nome}={valor} fica fora da tela: use de 0 a {maximo} '
+                         f'(a tela tem {TELA_LARGURA} x {TELA_ALTURA} pontos)')
+    return round(valor)
+
+
+def reta(x1: int, y1: int, x2: int, y2: int, limpar: bool = False, branco: bool = False):
+    """Desenha uma reta na tela, de (x1, y1) até (x2, y2). Ex.: reta(40, 100, 138, 100)"""
+    return _adiciona(_b.draw_line(_ponto('x1', x1, TELA_LARGURA - 1), _ponto('y1', y1, TELA_ALTURA - 1),
+                                  _ponto('x2', x2, TELA_LARGURA - 1), _ponto('y2', y2, TELA_ALTURA - 1),
+                                  limpar, branco))
+
+
+def circulo(x: int, y: int, raio: int, cheio: bool = False, limpar: bool = False, branco: bool = False):
+    """Desenha um círculo com o centro em (x, y). cheio=True pinta por dentro.
+    Ex.: circulo(89, 64, 20), circulo(60, 48, 8, cheio=True)"""
+    return _adiciona(_b.draw_circle(_ponto('x', x, TELA_LARGURA - 1), _ponto('y', y, TELA_ALTURA - 1),
+                                    _ponto('raio', raio, TELA_ALTURA - 1), cheio, limpar, branco))
+
+
+def retangulo(x: int, y: int, largura: int, altura: int, cheio: bool = False, limpar: bool = False,
+              branco: bool = False):
+    """Desenha um retângulo com o canto de cima à esquerda em (x, y). Ex.: retangulo(10, 10, 50, 30)"""
+    return _adiciona(_b.draw_rect(_ponto('x', x, TELA_LARGURA - 1), _ponto('y', y, TELA_ALTURA - 1),
+                                  _ponto('largura', largura, TELA_LARGURA), _ponto('altura', altura, TELA_ALTURA),
+                                  cheio, limpar, branco))
 
 
 _NOTAS = {'do': 0, 'do#': 1, 're': 2, 're#': 3, 'mi': 4, 'fa': 5, 'fa#': 6, 'sol': 7, 'sol#': 8,

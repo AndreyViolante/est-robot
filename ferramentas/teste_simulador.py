@@ -34,6 +34,14 @@ mostrar(giroscopio(3))""", 3, 'livre', lambda r: r['tela'][-1] in ('4', '3', '5'
     ('graus do motor: uma volta = 360', """zerar_motor('B')
 motor('B', 50, graus=360)
 mostrar(graus_do_motor('B'))""", 5, 'livre', lambda r: perto(r['tela'][-1], 360, 3)),
+    ('desenhos na tela: círculo, reta, retângulo e cor branca', """circulo(89, 64, 20, limpar=True)
+reta(0, 0, 177, 127)
+retangulo(10, 10, 30, 20, cheio=True)
+circulo(60, 48, 3, cheio=True, branco=True)""", 1, 'livre',
+     lambda r: [d['forma'] for d in r['desenhos']] == ['circulo', 'reta', 'retangulo', 'circulo']
+     and r['desenhos'][0]['raio'] == 20 and not r['desenhos'][0]['cheio'] and not r['desenhos'][0]['branco']
+     and (r['desenhos'][1]['x2'], r['desenhos'][1]['y2']) == (177, 127)
+     and r['desenhos'][2]['cheio'] and r['desenhos'][3]['branco']),
     ('motor médio: gira o motor B meia volta', """zerar_motor('B')
 motor_medio('B', 50, graus=180)
 mostrar(graus_do_motor('B'))""", 5, 'livre', lambda r: perto(r['tela'][-1], 180, 3)),

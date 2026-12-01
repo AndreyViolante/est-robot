@@ -357,7 +357,26 @@ class _Tradutor:
         self.juntos[id(b)] = f'({a} {"and" if m == "1" else "or"} {c})'
         self.aviso('o E/OU lógico vira um "if" dentro do outro (mesmo resultado)')
 
+    def _desenho(self, b, m, nivel):                  # tela: reta (3), círculo (4), retângulo (5)
+        if b.wires:
+            return self.sem_comando(b, nivel, 'com valor ligado por fio, ainda sem comando no EST-LAB')
+        n = lambda hw: _numero(b.param(hw))
+        extras = ''
+        if m != '3' and b.param(15).strip() == '0':
+            extras += ', cheio=True'
+        if b.param(1).strip() == '0':
+            extras += ', limpar=True'
+        if b.param(16).strip() == '0':
+            extras += ', branco=True'
+        if m == '3':
+            return self.emitir(f'reta({n(8)}, {n(9)}, {n(10)}, {n(11)}{extras})', nivel)
+        if m == '4':
+            return self.emitir(f'circulo({n(6)}, {n(7)}, {n(12)}{extras})', nivel)
+        return self.emitir(f'retangulo({n(6)}, {n(7)}, {n(13)}, {n(14)}{extras})', nivel)
+
     def _b1005(self, b, m, nivel):                    # tela
+        if m in ('3', '4', '5'):
+            return self._desenho(b, m, nivel)
         if m != '1':
             return False
         if not 0 <= float(b.param(7) or 0) <= 40:

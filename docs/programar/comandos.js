@@ -54,6 +54,9 @@
     // tela, som e luz
     ['mostrar', "mostrar(«'Oi'»)", 'escreve na tela do robô'],
     ['painel', 'painel(«luz=luz_refletida(1)»)', 'até 3 valores na tela, com o nome'],
+    ['circulo', 'circulo(«89», 64, 20)', 'desenha um círculo na tela (centro x, y e raio)'],
+    ['reta', 'reta(«40», 100, 138, 100)', 'desenha uma reta na tela, de x1, y1 até x2, y2'],
+    ['retangulo', 'retangulo(«10», 10, 50, 30)', 'desenha um retângulo (x, y, largura, altura)'],
     ['tocar', 'tocar(«440», 0.5)', 'toca um som (frequência, segundos)'],
     ['melodia', "melodia(«'do re mi'»)", 'toca notas separadas por espaço'],
     ['bip', 'bip()', 'um bip curto'],
@@ -89,6 +92,7 @@
     ['PRETO', 'cor'], ['AZUL', 'cor'], ['VERDE', 'cor'], ['AMARELO', 'cor'], ['VERMELHO', 'cor'], ['BRANCO', 'cor'],
     ['MARROM', 'cor'], ['BOTAO_CIMA', 'botão'], ['BOTAO_BAIXO', 'botão'], ['BOTAO_ESQUERDA', 'botão'],
     ['BOTAO_DIREITA', 'botão'], ['BOTAO_CENTRO', 'botão'],
+    ['TELA_LARGURA', 'largura da tela: 178 pontos'], ['TELA_ALTURA', 'altura da tela: 128 pontos'],
   ].map(([nome, texto]) => [nome, nome, texto]);
   const PYTHON = [
     ['if', 'if «luz_refletida(1) < 50»:\n    ', 'se a comparação for verdadeira'],

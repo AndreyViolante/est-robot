@@ -76,7 +76,8 @@ const resultado = casos.map(caso => {
   return {
     nome: caso.nome, terminou: vm.terminou, erro, t: Math.round(t * 1000) / 1000,
     x: robo.x - inicio.x, y: robo.y - inicio.y, ang: robo.angGraus, giro: robo.giro * 180 / Math.PI,
-    andou, tela: robo.tela.map(o => o.texto), mensagens: robo.mensagens, avisos: [...robo.avisos],
+    andou, tela: robo.tela.filter(o => o.texto !== undefined).map(o => o.texto),
+    desenhos: robo.tela.filter(o => o.forma).map(o => ({...o})), mensagens: robo.mensagens, avisos: [...robo.avisos],
     grafico: resumoDoGrafico(registro),
   };
 });
