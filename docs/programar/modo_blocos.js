@@ -55,7 +55,9 @@ const CORES_ROBO = [['preto', 'PRETO'], ['azul', 'AZUL'], ['verde', 'VERDE'], ['
 // os botões da controladora (números do EV3, conferidos no robô em 13/11/2026)
 const BOTOES = [['de cima', 'BOTAO_CIMA'], ['de baixo', 'BOTAO_BAIXO'], ['da esquerda', 'BOTAO_ESQUERDA'],
                 ['da direita', 'BOTAO_DIREITA'], ['OK', 'BOTAO_CENTRO']];
-const QUANTO = [['rotações', 'rotacoes'], ['graus', 'graus'], ['segundos', 'segundos']];
+// "ligado": liga e deixa ligado, como o modo Ligado da IDE (o número de quanto some do bloco)
+const QUANTO = [['rotações', 'rotacoes'], ['graus', 'graus'], ['segundos', 'segundos'], ['ligado', 'ligado']];
+const por = () => ({type: 'field_label', name: 'POR', text: 'por'});
 const lado = () => ({type: 'field_dropdown', name: 'LADO', options: [['à direita', 'direita'], ['à esquerda', 'esquerda']]});
 const comando = (tipo, cor, mensagem, args, dica, extra = {}) => ({type: tipo, message0: mensagem, args0: args,
   previousStatement: null, nextStatement: null, colour: cor, tooltip: dica, ...extra});
@@ -93,16 +95,16 @@ function definir() {
       this.setDeletable(false);
     },
   };
-  const unidades = [['rotações', 'rotacoes'], ['segundos', 'segundos'], ['graus', 'graus'], ['cm', 'cm']];
+  const unidades = [['rotações', 'rotacoes'], ['segundos', 'segundos'], ['graus', 'graus'], ['cm', 'cm'], ['ligado', 'ligado']];
   B.common.defineBlocksWithJsonArray([
     comando('robo_andar', CORES.movimento, 'andar %1 %2 potência %3',
       [numero('QUANTO', 2, {min: 0}), {type: 'field_dropdown', name: 'UNIDADE', options: unidades},
        numero('POTENCIA', 50, {min: -100, max: 100})],
-      'andar(rotacoes=2), andar(segundos=1), andar_cm(20)'),
+      'andar(rotacoes=2), andar(segundos=1), andar_cm(20). Ligado: liga e deixa ligado, motores(50, 50)'),
     comando('robo_re', CORES.movimento, 'ré %1 %2 potência %3',
       [numero('QUANTO', 1, {min: 0}), {type: 'field_dropdown', name: 'UNIDADE', options: unidades},
        numero('POTENCIA', 50, {min: -100, max: 100})],
-      're(rotacoes=1); em cm: andar_cm(-20)'),
+      're(rotacoes=1); em cm: andar_cm(-20). Ligado: motores(-50, -50)'),
     comando('robo_virar', CORES.movimento, 'virar %1 %2 graus',
       [{type: 'field_dropdown', name: 'LADO', options: [['à direita', 'direita'], ['à esquerda', 'esquerda']]},
        numero('GRAUS', 90)],
@@ -113,15 +115,16 @@ function definir() {
     comando('robo_girar', CORES.movimento, 'girar %1 %2 %3 potência %4',
       [lado(), numero('QUANTO', 0.5, {min: 0}), {type: 'field_dropdown', name: 'UNIDADE', options: QUANTO},
        numero('POTENCIA', 50, {min: -100, max: 100})],
-      'girar_direita(rotacoes=0.5): gira no lugar; as rotações, os graus e os segundos são das rodas'),
-    comando('robo_mover', CORES.movimento, 'mover esquerda %1 direita %2 por %3 %4',
-      [numero('ESQ', 30, {min: -100, max: 100}), numero('DIR', 10, {min: -100, max: 100}), numero('QUANTO', 1, {min: 0}),
+      'girar_direita(rotacoes=0.5): gira no lugar; as rotações, os graus e os segundos são das rodas. Ligado: motores(50, -50)'),
+    comando('robo_mover', CORES.movimento, 'mover esquerda %1 direita %2 %3 %4 %5',
+      [numero('ESQ', 30, {min: -100, max: 100}), numero('DIR', 10, {min: -100, max: 100}), por(), numero('QUANTO', 1, {min: 0}),
        {type: 'field_dropdown', name: 'UNIDADE', options: QUANTO}],
-      'mover(30, 10, rotacoes=1): cada roda com uma potência (curva aberta)'),
-    comando('robo_motor', CORES.movimento, 'motor %1 potência %2 por %3 %4',
-      [motores(), numero('POTENCIA', 50, {min: -100, max: 100}), numero('QUANTO', 180, {min: 0}),
-       {type: 'field_dropdown', name: 'UNIDADE', options: [['graus', 'graus'], ['rotações', 'rotacoes'], ['segundos', 'segundos']]}],
-      "motor('A', 50, graus=180): um motor sozinho (garra, braço)"),
+      'mover(30, 10, rotacoes=1): cada roda com uma potência (curva aberta). Ligado: motores(30, 10)'),
+    comando('robo_motor', CORES.movimento, 'motor %1 potência %2 %3 %4 %5',
+      [motores(), numero('POTENCIA', 50, {min: -100, max: 100}), por(), numero('QUANTO', 180, {min: 0}),
+       {type: 'field_dropdown', name: 'UNIDADE',
+        options: [['graus', 'graus'], ['rotações', 'rotacoes'], ['segundos', 'segundos'], ['ligado', 'ligado']]}],
+      "motor('A', 50, graus=180): um motor sozinho (garra, braço). Ligado: ligar_motor('A', 50)"),
     comando('robo_ligar_motor', CORES.movimento, 'ligar motor %1 potência %2', [motores(), numero('POTENCIA', 50, {min: -100, max: 100})],
       "ligar_motor('A', 50): liga um motor e deixa ligado"),
     comando('robo_desligar_motor', CORES.movimento, 'desligar motor %1', [motores()], "desligar_motor('A')"),
@@ -287,6 +290,20 @@ function definir() {
     init.call(this);
     for (const campo of ['N1', 'N2', 'N3']) this.getField(campo).setValidator(nomeDoPainel);
   })(B.Blocks.robo_painel.init);
+  // com "ligado" o número de quanto (e o "por") somem do bloco
+  const mostrarQuanto = (bloco, unidade) => {
+    for (const nome of ['QUANTO', 'POR']) {
+      const campo = bloco.getField(nome);
+      if (campo) campo.setVisible(unidade !== 'ligado');
+    }
+    if (typeof bloco.queueRender === 'function') bloco.queueRender();
+  };
+  for (const tipo of ['robo_andar', 'robo_re', 'robo_girar', 'robo_mover', 'robo_motor']) {
+    B.Blocks[tipo].init = (init => function () {
+      init.call(this);
+      this.getField('UNIDADE').setValidator(function (unidade) { mostrarQuanto(this.getSourceBlock(), unidade); });
+    })(B.Blocks[tipo].init);
+  }
   for (const tipo of ['robo_conta', 'robo_absoluto', 'robo_menor_maior', 'robo_escolha', 'robo_media', 'robo_confirmado']) {
     B.Blocks[tipo].init = (init => function () { init.call(this); this.setInputsInline(true); })(B.Blocks[tipo].init);
   }
@@ -330,9 +347,15 @@ function criarGerador() {
   f.procedures_callreturn = b => [chamada(b), ORDEM.ATOMO];
   f.procedures_ifreturn = b => `if ${valor(b, 'CONDITION', ORDEM.NADA)}:\n${G.INDENT}return`
     + `${b.hasReturnValue_ ? ` ${valor(b, 'VALUE', ORDEM.NADA)}` : ''}\n`;
-  f.robo_andar = b => (b.getFieldValue('UNIDADE') === 'cm' ? `andar_cm(${num(b, 'QUANTO')}${potencia(b)})\n`
+  // "ligado": liga e deixa ligado (motores / ligar_motor), sem quanto
+  const ligado = b => b.getFieldValue('UNIDADE') === 'ligado';
+  const menos = valor => String(-Number(valor));
+  const ligar = (esq, dir) => `motores(${esq}, ${dir})\n`;
+  f.robo_andar = b => (ligado(b) ? ligar(num(b, 'POTENCIA'), num(b, 'POTENCIA'))
+    : b.getFieldValue('UNIDADE') === 'cm' ? `andar_cm(${num(b, 'QUANTO')}${potencia(b)})\n`
     : `andar(${b.getFieldValue('UNIDADE')}=${num(b, 'QUANTO')}${potencia(b)})\n`);
-  f.robo_re = b => (b.getFieldValue('UNIDADE') === 'cm' ? `andar_cm(-${num(b, 'QUANTO')}${potencia(b)})\n`
+  f.robo_re = b => (ligado(b) ? ligar(menos(num(b, 'POTENCIA')), menos(num(b, 'POTENCIA')))
+    : b.getFieldValue('UNIDADE') === 'cm' ? `andar_cm(-${num(b, 'QUANTO')}${potencia(b)})\n`
     : `re(${b.getFieldValue('UNIDADE')}=${num(b, 'QUANTO')}${potencia(b)})\n`);
   f.robo_virar = b => `virar_${b.getFieldValue('LADO')}(${num(b, 'GRAUS')})\n`;
   f.robo_motores = b => `motores(${valor(b, 'ESQ', ORDEM.NADA)}, ${valor(b, 'DIR', ORDEM.NADA)})\n`;
@@ -377,9 +400,15 @@ function criarGerador() {
   f.robo_media = b => [`media(${valor(b, 'LEITURA', ORDEM.NADA)}, ${vezes(b)})`, ORDEM.ATOMO];
   f.robo_confirmado = b => [`confirmado(lambda: ${valor(b, 'COND', ORDEM.NADA)}, ${vezes(b)})`, ORDEM.ATOMO];
 
-  f.robo_girar = b => `girar_${b.getFieldValue('LADO')}(${b.getFieldValue('UNIDADE')}=${num(b, 'QUANTO')}${potencia(b)})\n`;
-  f.robo_mover = b => `mover(${num(b, 'ESQ')}, ${num(b, 'DIR')}, ${b.getFieldValue('UNIDADE')}=${num(b, 'QUANTO')})\n`;
-  f.robo_motor = b => `motor(${texto(b.getFieldValue('MOTOR'))}, ${num(b, 'POTENCIA')}, ${b.getFieldValue('UNIDADE')}=${num(b, 'QUANTO')})\n`;
+  f.robo_girar = b => {
+    const p = num(b, 'POTENCIA');
+    if (ligado(b)) return b.getFieldValue('LADO') === 'direita' ? ligar(p, menos(p)) : ligar(menos(p), p);
+    return `girar_${b.getFieldValue('LADO')}(${b.getFieldValue('UNIDADE')}=${num(b, 'QUANTO')}${potencia(b)})\n`;
+  };
+  f.robo_mover = b => (ligado(b) ? ligar(num(b, 'ESQ'), num(b, 'DIR'))
+    : `mover(${num(b, 'ESQ')}, ${num(b, 'DIR')}, ${b.getFieldValue('UNIDADE')}=${num(b, 'QUANTO')})\n`);
+  f.robo_motor = b => (ligado(b) ? `ligar_motor(${texto(b.getFieldValue('MOTOR'))}, ${num(b, 'POTENCIA')})\n`
+    : `motor(${texto(b.getFieldValue('MOTOR'))}, ${num(b, 'POTENCIA')}, ${b.getFieldValue('UNIDADE')}=${num(b, 'QUANTO')})\n`);
   f.robo_ligar_motor = b => `ligar_motor(${texto(b.getFieldValue('MOTOR'))}, ${num(b, 'POTENCIA')})\n`;
   f.robo_desligar_motor = b => `desligar_motor(${texto(b.getFieldValue('MOTOR'))})\n`;
 

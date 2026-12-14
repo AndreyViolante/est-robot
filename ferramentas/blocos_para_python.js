@@ -29,7 +29,8 @@ const resultado = areas.map(({nome, estado}) => {
   const ws = new Blockly.Workspace();
   try {
     Blockly.serialization.workspaces.load(estado, ws);
-    return {nome, codigo: B.pythonDaArea(ws, G)};
+    const escondidos = ws.getAllBlocks(false).flatMap(b => [...b.getFields()].filter(c => !c.isVisible()).map(c => `${b.type}.${c.name}`));
+    return {nome, codigo: B.pythonDaArea(ws, G), escondidos};
   } catch (e) {
     return {nome, erro: String(e && e.message || e)};
   } finally {

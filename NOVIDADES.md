@@ -3,6 +3,12 @@
 Cada versão publicada fica em [Releases](https://github.com/AndreyViolante/est-robot/releases).
 O "Atualizar o projeto" mostra daqui o que mudou desde a versão que você tem.
 
+## 0.1.19 (14/12/2026)
+
+- **Ligado nos blocos:** os blocos andar, ré, girar, mover e motor ganharam "ligado" na lista de quanto, como o
+  modo Ligado da IDE: o motor liga e fica ligado até um `parar()` ou `desligar_motor()`. Com "ligado" o número
+  some do bloco. Em Python ele vira `motores(40, 40)` (ou `ligar_motor('A', 50)` no bloco motor).
+
 ## 0.1.18 (01/12/2026)
 
 - **Desenhos na tela do robô:** `circulo(x, y, raio)`, `reta(x1, y1, x2, y2)` e `retangulo(x, y, largura,

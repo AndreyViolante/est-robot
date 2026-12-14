@@ -143,6 +143,33 @@ mostrar(x)
 """
 
 
+# o "ligado" da lista de quanto: (bloco, campos, o Python que ele gera); o número de quanto (e o "por") somem
+LIGADO = [
+    ('robo_andar', {'QUANTO': 2, 'UNIDADE': 'ligado', 'POTENCIA': 40}, 'motores(40, 40)'),
+    ('robo_re', {'QUANTO': 1, 'UNIDADE': 'ligado', 'POTENCIA': 40}, 'motores(-40, -40)'),
+    ('robo_girar', {'LADO': 'direita', 'QUANTO': 0.5, 'UNIDADE': 'ligado', 'POTENCIA': 30}, 'motores(30, -30)'),
+    ('robo_girar', {'LADO': 'esquerda', 'QUANTO': 0.5, 'UNIDADE': 'ligado', 'POTENCIA': 30}, 'motores(-30, 30)'),
+    ('robo_mover', {'ESQ': 30, 'DIR': -10, 'QUANTO': 1, 'UNIDADE': 'ligado'}, 'motores(30, -10)'),
+    ('robo_motor', {'MOTOR': 'A', 'POTENCIA': 50, 'QUANTO': 180, 'UNIDADE': 'ligado'}, "ligar_motor('A', 50)"),
+    ('robo_andar', {'QUANTO': 2, 'UNIDADE': 'rotacoes', 'POTENCIA': 50}, 'andar(rotacoes=2)'),
+]
+
+
+def area_ligado():
+    """Os blocos do LIGADO encaixados no programa: (estado do Blockly, o Python esperado, os campos que somem)."""
+    proximo = None
+    for tipo, campos, _ in reversed(LIGADO):
+        bloco = {'type': tipo, 'fields': campos}
+        if proximo:
+            bloco['next'] = {'block': proximo}
+        proximo = bloco
+    estado = {'blocks': {'languageVersion': 0, 'blocks': [{'type': 'robo_inicio', 'x': 0, 'y': 0, 'next': {'block': proximo}}]}}
+    python = 'from robo import *\n\n' + ''.join(f'{linha}\n' for _, _, linha in LIGADO)
+    somem = sorted(f'{tipo}.{nome}' for tipo, campos, _ in LIGADO if campos['UNIDADE'] == 'ligado'
+                   for nome in (('QUANTO', 'POR') if tipo in ('robo_mover', 'robo_motor') else ('QUANTO',)))
+    return estado, python, somem
+
+
 def casos():
     """(nome, programa, quantos blocos "Python" pode ter: None = tanto faz)."""
     lista = [('todos os blocos da página', TODOS_OS_BLOCOS, 0), ('o que não tem bloco', SEM_BLOCO, None)]
@@ -183,6 +210,9 @@ def main():
                 continue
             r = para_blocos.para_blocos(codigo)
             areas.append({'nome': nome, 'estado': r['estado'], 'python': r['python']})
+        estado, python_ligado, somem = area_ligado()
+        originais['ligado na lista de quanto'] = bytes_de(python_ligado)
+        areas.append({'nome': 'ligado na lista de quanto', 'estado': estado, 'python': 0, 'texto': python_ligado, 'somem': somem})
         entrada, saida = os.path.join(pasta, 'areas.json'), os.path.join(pasta, 'codigos.json')
         with open(entrada, 'w', encoding='utf-8') as f:
             json.dump(areas, f, ensure_ascii=False)
@@ -192,6 +222,7 @@ def main():
         with open(saida, encoding='utf-8') as f:
             gerados = {g['nome']: g for g in json.load(f)}
         maximo = {nome: m for nome, _, m in lista}
+        maximo['ligado na lista de quanto'] = 0
         for area in areas:
             nome, g = area['nome'], gerados[area['nome']]
             if g.get('erro'):
@@ -205,6 +236,10 @@ def main():
                 cru_ok = maximo[nome] is None or area['python'] <= maximo[nome]
                 if not cru_ok:
                     detalhe += f' {area["python"]} linha(s) viraram bloco "Python" (esperado: {maximo[nome]})'
+                if 'texto' in area and g['codigo'] != area['texto']:
+                    igual, detalhe = False, detalhe + ' o Python não é o esperado'
+                if 'somem' in area and sorted(g['escondidos']) != area['somem']:
+                    igual, detalhe = False, detalhe + f" campos escondidos: {sorted(g['escondidos'])}, esperado {area['somem']}"
                 certo = igual and cru_ok
                 if not certo:
                     detalhe += '\n' + '\n'.join('        | ' + l for l in g['codigo'].splitlines())
