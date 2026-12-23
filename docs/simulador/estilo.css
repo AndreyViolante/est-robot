@@ -224,10 +224,22 @@ html.projetor .onde-linha { order: 2; flex-basis: 100%; }
 .dica { margin: 0; font-size: 0.88rem; color: var(--muted); }
 .dica summary { cursor: pointer; width: max-content; }
 .dica p { margin: 4px 0 0; }
+/* na página de programar, a parte técnica (leituras, gráficos, medidas) é uma linha que abre, como a Dica */
+.abre-leituras { display: none; justify-self: start; padding: 0; border: 0; background: transparent; color: var(--muted);
+                 font: inherit; font-size: 0.88rem; cursor: pointer; }
+.abre-leituras::before { content: counter(seta, disclosure-closed); margin-right: 0.4em; }
+.abre-leituras[aria-expanded="true"]::before { content: counter(seta, disclosure-open); }
+.recolhidos { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; }
+.recolhidos .dica[open] { flex: 1 0 100%; }
+.abre-leituras:hover { color: var(--fg); }
+html.embutido .abre-leituras { display: block; }
+html.embutido #btMostrarPainel, html.embutido .esconder { display: none; }
+html.embutido:not(.com-leituras) .painel { display: none; }
+html.embutido:not(.com-leituras) .layout { grid-template-columns: minmax(0, 1fr); }
 /* painel da direita recolhido: a pista ocupa a largura toda */
 @media (min-width: 901px) {
-  html.sem-painel .layout { grid-template-columns: minmax(0, 1fr); }
-  html.sem-painel .painel { display: none; }
+  html.sem-painel:not(.embutido) .layout { grid-template-columns: minmax(0, 1fr); }
+  html.sem-painel:not(.embutido) .painel { display: none; }
 }
 @media (max-width: 900px) { #btMostrarPainel, .esconder { display: none !important; } }
 .abas-painel .abas .esconder { margin-left: auto; font-weight: 400; }

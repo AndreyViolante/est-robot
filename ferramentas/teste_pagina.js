@@ -215,6 +215,12 @@ async function main() {
             escrito === 'from robo import *\nandar_cm(60)\nwhile True:\n    mostrar(distancia(4))', JSON.stringify(escrito));
     await pagina.click('#btSimular');
     await pagina.locator('#btSimular', {hasText: 'Parar'}).waitFor();
+    const recolhido = !await quadro.locator('#painelRobo').isVisible();
+    await quadro.locator('#btLeituras').click();
+    const aberto = await quadro.locator('#sensores').isVisible();
+    await quadro.locator('#btLeituras').click();
+    confere('as leituras do robô começam recolhidas, abrem e fecham em "Sensores e medidas"',
+            recolhido && aberto && !await quadro.locator('#painelRobo').isVisible(), JSON.stringify({recolhido, aberto}));
     await pagina.evaluate(() => { const cm = document.querySelector('.CodeMirror').CodeMirror; cm.replaceRange('30', {line: 1, ch: 9}, {line: 1, ch: 11}); });
     const parou = await noSim.evaluate(() => EST.app.estado());
     const rotulo = (await pagina.innerText('#btSimular')).trim();

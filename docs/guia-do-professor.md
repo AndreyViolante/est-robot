@@ -106,7 +106,7 @@ projetor, seguir o robô, mostrar o caminho, gravar vídeo, progresso e Professo
 luz e os motores do robô, o que ele está fazendo e **Próxima linha**. As ferramentas de desenhar a pista ou montar a
 arena aparecem só quando servem. **Gravar vídeo da pista** grava até 3 minutos e baixa um vídeo (mp4 no Chrome e no
 Edge) para o aluno mandar pelo WhatsApp ou para mostrar na aula. **Esconder** tira a coluna da direita e deixa a pista
-maior. Na página de programar, com o simulador ao lado do código, a linha (ou o bloco) que está rodando acende no
+maior. Na página de programar essa parte começa recolhida: **Sensores e medidas**, embaixo da pista, abre. Lá, com o simulador ao lado do código, a linha (ou o bloco) que está rodando acende no
 próprio editor, e em Python clicar no número de uma linha faz o programa pausar nela. O ciclo é sempre o mesmo:
 escolher um comando na lista por categoria (ou escrever), clicar em **Testar** (Ctrl+Enter), mudar e testar de novo;
 o robô volta sozinho para a largada, na mesma pista e no mesmo desafio.

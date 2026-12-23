@@ -2494,6 +2494,27 @@ $('btEsconderPainel').addEventListener('click', () => { mostrarPainel(false); $(
 $('btMostrarPainel').addEventListener('click', () => { mostrarPainel(true); $('btEsconderPainel').focus(); });
 if (salvo.semPainel === true) { document.documentElement.classList.add('sem-painel'); $('btMostrarPainel').hidden = false; }
 
+// Ctrl+Enter testa também com o foco aqui dentro, como no editor da página de programar
+document.addEventListener('keydown', ev => {
+  if (!embutido || ev.key !== 'Enter' || !(ev.ctrlKey || ev.metaKey) || ev.shiftKey || ev.altKey) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  try { window.parent.ESTTestar(); } catch (e) { /* outra origem */ }
+}, true);
+
+// na página de programar o painel começa recolhido: "Sensores e medidas" abre (fica guardado)
+function mostrarLeituras(sim) {
+  document.documentElement.classList.toggle('com-leituras', sim);
+  $('btLeituras').setAttribute('aria-expanded', String(sim));
+}
+$('btLeituras').addEventListener('click', () => {
+  salvo.leituras = !document.documentElement.classList.contains('com-leituras');
+  salvar();
+  mostrarLeituras(salvo.leituras);
+  if (salvo.leituras) $('painelRobo').scrollIntoView({block: 'nearest'});
+});
+mostrarLeituras(salvo.leituras === true);
+
 // ---------------------------------------------------------------- gravar a pista em vídeo
 // O canvas da pista vira um vídeo (MediaRecorder): mp4 quando o navegador grava mp4 (abre no WhatsApp), senão webm.
 const VIDEO_MAXIMO = 180;            // s: para sozinho, para o arquivo não ficar enorme

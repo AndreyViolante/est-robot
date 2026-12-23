@@ -213,11 +213,15 @@
       </div>
     </div>
 
+    <div class="recolhidos">
     <details class="dica" id="dicaBloco"><summary>Dica</summary><p id="dica"></p></details>
+    <!-- só na página de programar: lá as leituras, os gráficos e as medidas começam recolhidos -->
+    <button id="btLeituras" class="abre-leituras" type="button" aria-expanded="false" aria-controls="painelRobo">Sensores e medidas</button>
+    </div>
     <div class="avisos" id="avisos" hidden></div>
   </section>
 
-  <aside class="painel">
+  <aside class="painel" id="painelRobo">
     <section class="cartao abas-painel">
       <div class="abas" role="tablist" aria-label="O que ver do robô">
         <button type="button" role="tab" id="abaPrograma" data-aba="programa" aria-controls="painelPrograma" aria-selected="true">Programa</button>
