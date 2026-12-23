@@ -14,10 +14,12 @@ const ARQUIVOS = [
 const CHAVE = 'est-programar-blocos-v1';
 const INICIO = '\u0001', FIM = '\u0002';      // marcas das linhas de cada bloco no código gerado (saem antes de mostrar)
 
-const CORES = {inicio: '#d9a400', movimento: '#4c97ff', tela: '#9966ff', sensores: '#2b9fc4', decidir: '#e6900a',
-               repetir: '#cf7c00', esperar: '#b8860b', contas: '#40a640', variaveis: '#ff7a1a', competicao: '#d9534f',
-               funcoes: '#995ba5',
-               python: '#6b7590'};
+// uma cor bem diferente para cada categoria, todas com contraste de 4,5 ou mais com o texto branco do bloco. As mesmas
+// cores pintam os comandos no Python (--c-... do programar.css): mudou aqui, mude lá
+const CORES = {inicio: '#3b4252', movimento: '#1f57e0', tela: '#7a3ee3', sensores: '#0a7285', decidir: '#c04a00',
+               repetir: '#1b7a45', esperar: '#8a6100', contas: '#5d6b12', variaveis: '#b02a83', competicao: '#bf1f2d',
+               funcoes: '#6b4a36',
+               python: '#566074'};
 
 // ---------------------------------------------------------------- baixar o Blockly
 
@@ -129,7 +131,7 @@ function definir() {
       "ligar_motor('A', 50): liga um motor e deixa ligado"),
     comando('robo_desligar_motor', CORES.movimento, 'desligar motor %1', [motores()], "desligar_motor('A')"),
     comando('robo_parar', CORES.movimento, 'parar', [], 'parar(): desliga os motores'),
-    comando('robo_esperar', CORES.repetir, 'esperar %1 segundos', [numero('SEGUNDOS', 1, {min: 0})], 'esperar(1)'),
+    comando('robo_esperar', CORES.esperar, 'esperar %1 segundos', [numero('SEGUNDOS', 1, {min: 0})], 'esperar(1)'),
 
     comando('robo_mostrar', CORES.tela, 'mostrar %1 na linha %2',
       [{type: 'input_value', name: 'TEXTO'},
@@ -667,14 +669,15 @@ function tema(nome, escuro) {
   return Blockly.Theme.defineTheme(nome, {
     base: Blockly.Themes.Classic,
     blockStyles: {logic_blocks: estilo(CORES.decidir), loop_blocks: estilo(CORES.repetir),
-                  math_blocks: estilo(CORES.contas), text_blocks: estilo(CORES.tela)},
+                  math_blocks: estilo(CORES.contas), text_blocks: estilo(CORES.tela),
+                  variable_blocks: estilo(CORES.python), procedure_blocks: estilo(CORES.funcoes)},
     componentStyles: escuro ? {
-      workspaceBackgroundColour: '#0f1424', toolboxBackgroundColour: '#121727', toolboxForegroundColour: '#e7ebf6',
-      flyoutBackgroundColour: '#1a2033', flyoutForegroundColour: '#e7ebf6', flyoutOpacity: 0.96,
+      workspaceBackgroundColour: '#1b1f29', toolboxBackgroundColour: '#14171f', toolboxForegroundColour: '#eceef3',
+      flyoutBackgroundColour: '#262b38', flyoutForegroundColour: '#e7ebf6', flyoutOpacity: 0.96,
       scrollbarColour: '#3a4360', insertionMarkerColour: '#ffffff', insertionMarkerOpacity: 0.3,
     } : {
-      workspaceBackgroundColour: '#f7f8fb', toolboxBackgroundColour: '#ffffff', toolboxForegroundColour: '#0d1222',
-      flyoutBackgroundColour: '#e9edf5', flyoutForegroundColour: '#0d1222', flyoutOpacity: 0.96,
+      workspaceBackgroundColour: '#ffffff', toolboxBackgroundColour: '#f1f3f5', toolboxForegroundColour: '#14161b',
+      flyoutBackgroundColour: '#e3e7ec', flyoutForegroundColour: '#14161b', flyoutOpacity: 0.96,
       scrollbarColour: '#c3c9d6',
     },
     fontStyle: {family: '"Segoe UI", system-ui, -apple-system, sans-serif', weight: '600', size: 11},
@@ -690,9 +693,11 @@ async function criar(div, aoMudar) {
   const escuro = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : escuroMQ.matches;
   const temas = {claro: tema('est-claro', false), escuro: tema('est-escuro', true)};
   div.textContent = '';
+  if (!window.matchMedia('(pointer: coarse)').matches) Blockly.Scrollbar.scrollbarThickness = 10;    // com o dedo, a larga
   const ws = Blockly.inject(div, {
     toolbox: CAIXA, renderer: 'zelos', theme: escuro() ? temas.escuro : temas.claro,
     media: BASE + 'media/', sounds: false, trashcan: true,
+    grid: {spacing: 24, length: 2, colour: escuro() ? '#2b3142' : '#ccd2db', snap: false},
     zoom: {controls: true, wheel: false, startScale: escalaInicial(),
            maxScale: 2, minScale: 0.4, scaleSpeed: 1.15},
     move: {scrollbars: true, drag: true, wheel: true},

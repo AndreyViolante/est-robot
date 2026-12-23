@@ -1,13 +1,13 @@
 /* Simulador do robô EST. Cores e tipos seguem a página do projeto (docs/index.html), sem fontes de fora:
    funciona sem internet. */
 :root {
-  --bg: #f1f3f8;
-  --fg: #0d1222;
-  --muted: #586079;
-  --line: #d4d9e4;
+  --bg: #f1f3f5;
+  --fg: #14161b;
+  --muted: #545c6b;
+  --line: #d3d8df;
   --panel: #ffffff;
-  --code-bg: #0f1424;
-  --code-fg: #dfe5f5;
+  --code-bg: #ffffff;
+  --code-fg: #14161b;
   --led-azul: #2250ff;
   --led-roxo: #7a3ee3;
   --led-vermelho: #e2363a;
@@ -22,13 +22,14 @@
      paleta (daltonismo e contraste) no fundo claro e, um passo mais escuras, no escuro */
   --s1: #2f8cff; --s2: #ff8a1f; --s3: #18b07a; --s4: #b27cff;
   --body: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --placa: Bahnschrift, "DIN Alternate", Roboto, "Segoe UI", system-ui, sans-serif;
   --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0a0d16; --fg: #e7ebf6; --muted: #98a1b8; --line: #232a3e; --panel: #121727;
-    --code-bg: #060912; --code-fg: #dfe5f5;
+    --bg: #14171f; --fg: #eceef3; --muted: #a2a9b8; --line: #323847; --panel: #1b1f29;
+    --code-bg: #1b1f29; --code-fg: #eceef3;
     --led-azul: #6187ff; --led-roxo: #a57dff; --led-vermelho: #ff6064;
     --lcd-bg: #a3b4aa; --lcd-fg: #0f1713; --lcd-edge: #5f6c65;
     --mesa: #1a2033; --ok: #4cc38a; --alerta: #f0a94b; --erro: #ff6b70;
@@ -37,8 +38,8 @@
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0a0d16; --fg: #e7ebf6; --muted: #98a1b8; --line: #232a3e; --panel: #121727;
-  --code-bg: #060912; --code-fg: #dfe5f5;
+  --bg: #14171f; --fg: #eceef3; --muted: #a2a9b8; --line: #323847; --panel: #1b1f29;
+  --code-bg: #1b1f29; --code-fg: #eceef3;
   --led-azul: #6187ff; --led-roxo: #a57dff; --led-vermelho: #ff6064;
   --lcd-bg: #a3b4aa; --lcd-fg: #0f1713; --lcd-edge: #5f6c65;
   --mesa: #1a2033; --ok: #4cc38a; --alerta: #f0a94b; --erro: #ff6b70;
@@ -70,6 +71,15 @@ button, select, input { font: inherit; color: inherit; }
 .arquivo strong { color: var(--fg); }
 /* dentro da página de programar, a barra dela já diz o programa: o topo do simulador sai */
 html.embutido .topo { display: none; }
+/* e, ao lado do código, os controles ficam mais juntos para a pista aparecer inteira */
+html.embutido .layout { padding: 10px 14px 8px; }
+html.embutido .palco { gap: 10px; }
+html.embutido .comandos { gap: 6px 8px; }
+@media (min-width: 601px) and (max-width: 900px) {
+  html.embutido .comandos .bt { padding: 5px 11px; }
+  html.embutido .rotulo-vel { display: none; }
+  html.embutido .bt.principal { min-width: 6em; }
+}
 
 /* ---- layout ---- */
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); gap: 20px;
@@ -105,7 +115,7 @@ html.embutido .topo { display: none; }
 .campo.onde { color: var(--fg); font-weight: 600; flex: 0 1 auto; min-width: 0; }
 .campo.onde select { min-width: min(22em, 100%); max-width: 100%; font-weight: 400; padding: 5px 8px; }
 .bt { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 6px; cursor: pointer;
-      border: 1px solid var(--line); background: var(--panel); font-weight: 600; }
+      border: 1px solid var(--line); background: var(--panel); font: 600 0.98rem var(--placa); }
 .bt:hover:not(:disabled) { border-color: var(--fg); }
 .bt.principal { background: var(--led-azul); border-color: var(--led-azul); color: #fff; min-width: 8em; justify-content: center; }
 .bt.principal:hover:not(:disabled) { filter: brightness(1.1); border-color: var(--led-azul); }
@@ -119,7 +129,7 @@ html.embutido .topo { display: none; }
 .estado.ok { color: var(--ok); } .estado.erro { color: var(--erro); font-weight: 600; }
 
 /* a pista e a barra de como ver (seguir o robô, rastro), numa peça só */
-.vista { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
+.vista { border: 1px solid var(--line); border-radius: 5px; overflow: hidden; background: var(--panel); }
 .quadro { position: relative; background: var(--mesa); overflow: hidden; touch-action: none; }
 .vista-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 6px 12px;
                border-top: 1px solid var(--line); }
@@ -251,23 +261,23 @@ details.cartao[open] summary { margin-bottom: 8px; }
 .barra::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--muted); }
 .motor .num { text-align: right; font-family: var(--mono); }
 
-.fonte { position: relative; margin: 0; background: var(--code-bg); color: var(--code-fg); border-radius: 8px; padding: 8px 0; font: 0.8rem/1.55 var(--mono);
+.fonte { position: relative; margin: 0; background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--line); border-radius: 5px; padding: 8px 0; font: 0.8rem/1.55 var(--mono);
          max-height: 46vh; overflow: auto; }
 .fonte .ln { display: block; padding: 0 10px 0 0; white-space: pre; border-left: 3px solid transparent; }
-.fonte .nl { position: relative; display: inline-block; width: 3.2em; padding-right: 10px; text-align: right; color: #5d6785;
+.fonte .nl { position: relative; display: inline-block; width: 3.2em; padding-right: 10px; text-align: right; color: var(--muted);
              user-select: none; }
-.fonte .nl.cod { cursor: pointer; color: #8a94b4; }
+.fonte .nl.cod { cursor: pointer; color: var(--muted); }
 /* ponto de parada: bolinha vermelha antes do número */
 .fonte .nl.cod::before { content: ""; position: absolute; left: 4px; top: 50%; width: 8px; height: 8px; margin-top: -4px;
                          border-radius: 50%; background: transparent; }
 .fonte .nl.cod:hover::before { background: rgba(255, 96, 100, 0.45); }
-.fonte .nl.parada { color: #ff8a8d; font-weight: 600; }
+.fonte .nl.parada { color: var(--erro); font-weight: 600; }
 .fonte .nl.parada::before, .fonte .nl.parada:hover::before { background: #ff6064; }
 .fonte .nl:focus-visible { outline: 2px solid #6187ff; outline-offset: -2px; border-radius: 3px; }
 .fonte .ln.ativa { background: rgba(97, 135, 255, 0.28); border-left-color: #6187ff; }
 .fonte .ln.dentro { background: rgba(97, 135, 255, 0.10); }
 .fonte .ln.erro { background: rgba(255, 96, 100, 0.3); border-left-color: #ff6064; }
-.fonte .c { color: #7f8aa8; }
+.fonte .c { color: var(--muted); }
 .vazio { color: var(--muted); font-size: 0.9rem; margin: 0; }
 .vazio code { font-family: var(--mono); font-size: 0.85rem; }
 

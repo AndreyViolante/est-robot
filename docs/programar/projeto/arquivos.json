@@ -13,7 +13,8 @@
  "exemplos": [
   {
    "arquivo": "11_seguidor_dois_sensores.py",
-   "titulo": "Seguidor básico com dois sensores"
+   "titulo": "Seguidor básico com dois sensores",
+   "pista": "quadrado"
   }
  ],
  "offline": [

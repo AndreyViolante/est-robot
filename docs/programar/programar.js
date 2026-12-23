@@ -130,6 +130,34 @@ function usarSugestao(cm, dados, s) {
 // "pedida": aberta com Ctrl+Espaço, mostra mesmo com a palavra inteira
 const OPCOES_DAS_SUGESTOES = {hint: sugestoes, completeSingle: false, closeCharacters: /[\s()[\]{};:>,.=<+\-*/'"#]/};
 
+// ---------------------------------------------------------------- a cor de cada comando
+// Cada comando tem no Python a cor do bloco dele (CORES do modo_blocos.js, --c-... do programar.css): quem vem dos
+// blocos reconhece o comando pela cor, e um nome escrito errado fica sem cor.
+const FAMILIAS = {
+  movimento: /^(andar|andar_cm|re|virar_\w+|girar_\w+|mover|motor|motores|parar|(des)?ligar_motor\w*|motor_medio|configurar)$/,
+  esperar: /^esperar\w*$/,
+  decidir: /^(if|elif|else|se|se_\w+|senao)$/,
+  repetir: /^(while|for|break|continue|para_sempre|repetir\w*|ao_mesmo_tempo|tarefa)$/,
+  tela: /^(mostrar|circulo|reta|retangulo|tocar|melodia|bip|luz|apagar_luz)$/,
+  contas: /^(arredondar|abs|min|max)$/,
+  variaveis: /^(guardar|ler)$/,
+  competicao: /^(calibrar_na_largada|limite_medido|media|confirmado|ajustando|painel)$/,
+};
+function familiaDoComando(nome) {
+  const C = globalThis.ESTComandos;
+  if (!C || !(C.ROBO.some(i => i[0] === nome) || C.PYTHON.some(i => i[0] === nome) || /^(break|continue)$/.test(nome))) return null;
+  for (const [familia, nomes] of Object.entries(FAMILIAS)) if (nomes.test(nome)) return familia;
+  return C.ROBO.some(i => i[0] === nome) ? 'sensores' : null;      // o resto do robo.py: leituras e mensagens
+}
+const coresDosComandos = {
+  token(fluxo) {
+    const palavra = fluxo.match(/^[^\W\d]\w*/);
+    if (!palavra) { fluxo.next(); return null; }
+    const familia = familiaDoComando(palavra[0]);
+    return familia ? `comando c-${familia}` : null;
+  },
+};
+
 function criarEditor(caixa, somenteLeitura = false) {
   if (!globalThis.CodeMirror) {
     const inserir = modelo => {
@@ -185,6 +213,7 @@ function criarEditor(caixa, somenteLeitura = false) {
       'Ctrl-Space': c => { if (c.showHint) c.showHint({...OPCOES_DAS_SUGESTOES, pedida: true}); },
     },
   });
+  cm.addOverlay(coresDosComandos);
   const inserir = modelo => {
     const de = cm.getCursor('from');
     const {texto, selecao} = prepararTrecho(modelo, cm.getLine(de.line).match(/^\s*/)[0]);
@@ -265,6 +294,7 @@ editor.aoMudar(() => {
   editor.limparErro();
   clearTimeout(espera);
   espera = setTimeout(() => { salvar(); versaoEnquantoEscreve(); }, 400);
+  simuladorAntigo();
 });
 
 // o nome vira o nome do arquivo no robô (vscode/<nome>): só letras, números e _, até 20, como no enviar.py
@@ -453,7 +483,8 @@ async function compilarComMensagens(motivo = 'compilou') {
   for (const aviso of r.avisos_do_codigo || []) mostrarAviso(aviso, r);
   guardarVersao(motivo, {fonte: r.fonte, nome: limparNome(r.nome), modo: r.modo,
                          blocos: r.modo === 'blocos' && blocos ? blocos.estado() : null});
-  mensagem('ok', `${escapar(r.nome)}: ${r.bytes.length / 2} bytes`, r.espaco ? `<p>${escapar(r.espaco)}</p>` : '');
+  mensagem('ok compilou', 'Tudo certo com o programa', `<p class="miudo">${escapar(r.nome)}: ${r.bytes.length / 2} bytes` +
+    `${r.espaco ? `, ${escapar(r.espaco)}` : ''}</p>`);
   return r;
 }
 
@@ -473,35 +504,79 @@ quadro.addEventListener('load', () => {
   if (!doc || quadro.src === 'about:blank') return;
   for (const a of doc.querySelectorAll('a[href]')) a.target = '_top';     // links do simulador abrem fora do quadro
   quadro.focus();
+  if (rodarAoAbrir) rodarNoSimulador();
 });
 
+/* Quem apertou Simular quer ver o robô andar: o simulador já abre rodando (é o botão Executar dele). Um programa que
+   veio num link espera a pessoa apertar. */
+let rodarAoAbrir = false;
+function rodarNoSimulador() {
+  const doc = quadro.contentDocument, limite = Date.now() + 8000;
+  rodarAoAbrir = false;
+  (function tentar() {
+    if ($('sim').hidden || quadro.contentDocument !== doc) return;       // fechou ou simulou de novo
+    const bt = doc.getElementById('btExecutar');
+    if (bt && !bt.disabled) bt.click();
+    else if (Date.now() < limite) setTimeout(tentar, 60);
+  })();
+}
+
+/* Numa janela larga o simulador fica ao lado do código (.sim no programar.css); numa estreita, na tela cheia ou com
+   Ampliar, por cima de tudo. */
+const janelaLarga = window.matchMedia('(min-width: 1100px)');
+const simAoLado = () => janelaLarga.matches && !document.documentElement.classList.contains('tela-cheia') &&
+                        !document.documentElement.classList.contains('sim-amplo');
+function arrumarSimulador() {
+  const aberto = !$('sim').hidden, raiz = document.documentElement;
+  raiz.classList.toggle('com-sim', aberto);
+  raiz.classList.toggle('travado', aberto && !simAoLado());
+  $('sim').setAttribute('aria-modal', String(!simAoLado()));
+  $('btFecharSim').textContent = simAoLado() ? 'Fechar' : 'Voltar ao código';
+  $('btAmpliarSim').hidden = !janelaLarga.matches || raiz.classList.contains('tela-cheia');
+  $('btAmpliarSim').textContent = raiz.classList.contains('sim-amplo') ? 'Pôr ao lado do código' : 'Ampliar';
+  $('btAmpliarSim').setAttribute('aria-pressed', String(raiz.classList.contains('sim-amplo')));
+  arrumarEditor();
+}
+janelaLarga.addEventListener('change', arrumarSimulador);
+$('btAmpliarSim').addEventListener('click', () => {
+  document.documentElement.classList.toggle('sim-amplo');
+  arrumarSimulador();
+});
+/** O programa mudou com o simulador ao lado: ele ainda roda o de antes. */
+function simuladorAntigo() {
+  if (!$('sim').hidden) $('simTitulo').textContent = 'O programa mudou: aperte Simular de novo';
+}
+
 let desafioDoLink = null;        // {desafio, semente}: o simulador abre nele, na primeira vez depois do link
-function abrirSimulador(r) {
+function abrirSimulador(r, {rodar = true} = {}) {
   window.ESTPROGRAMA = {nome: r.nome, gerado: agora(), bytes: r.bytes, fonte: r.fonte, linhas: r.linhas,
                         variaveis: r.variaveis, avisos: avisosEmTexto(r), ...(desafioDoLink || {})};
   desafioDoLink = null;
   mostrarTeclado(false);
-  $('simTitulo').textContent = `Simulador · ${r.nome} · ${Math.round(r.bytes.length / 2)} bytes`;
+  $('simTitulo').textContent = r.nome;
   $('sim').hidden = false;
-  document.documentElement.classList.add('travado');
+  arrumarSimulador();
+  rodarAoAbrir = rodar;
   quadro.src = `simulador/index.html?${Date.now()}`;     // carrega de novo: o programa.js lê o ESTPROGRAMA
 }
 
 function fecharSimulador() {
   $('sim').hidden = true;
-  document.documentElement.classList.remove('travado');
+  document.documentElement.classList.remove('sim-amplo');
+  arrumarSimulador();
   quadro.src = 'about:blank';                             // para a simulação e o som
   $('btSimular').focus();
 }
 $('btFecharSim').addEventListener('click', fecharSimulador);
 
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sim').hidden) fecharSimulador(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sim').hidden && !simAoLado()) fecharSimulador(); });
 
 // ---------------------------------------------------------------- envio pelo USB (WebHID)
 
 let ocupado = false;
 function travar(sim) {
   ocupado = sim;
+  document.body.classList.toggle('ocupado', sim);
   for (const id of ['btSimular', 'btEnviar', 'btGravar', 'btBluetooth', 'btGravarBluetooth']) $(id).disabled = sim;
 }
 
@@ -560,9 +635,10 @@ async function atualizarRobo(lerAgora = true) {
   if (!d) nivelBateria = null;
   else if (lerAgora) await lerBateria(d);
   const fraca = !!d && bateriaFraca(nivelBateria);
+  document.body.classList.toggle('com-robo', !!d);        // com o robô ligado, o botão cheio é o Enviar
   p.className = d ? `robo ligado${fraca ? ' fraca' : ''}` : 'robo';
   p.title = fraca ? AVISO_BATERIA : '';
-  p.textContent = !d ? 'Na primeira vez o navegador pergunta qual é o robô.'
+  p.textContent = !d ? 'Nenhum robô conectado. Ligue o cabo USB e aperte Enviar ao robô.'
     : `Robô no USB${d.productName ? `: ${d.productName}` : ''}.` +
       (nivelBateria === null ? '' : ` Bateria ${nivelBateria} de 4${fraca ? ': carregue o robô' : ''}.`);
 }
@@ -721,6 +797,7 @@ async function enviarPorBluetooth(executar) {
     }
     caixa.remove();
     mostrarResultado(respostas, executar, r, log, 'pelo Bluetooth');
+    $('estadoBluetooth').hidden = false;
     $('estadoBluetooth').className = respostas.respostas ? 'robo ligado' : 'robo';
     $('estadoBluetooth').textContent = !respostas.respostas ? 'O robô não respondeu pelo Bluetooth.'
       : 'O robô respondeu pelo Bluetooth.' + (respostas.bateria === null ? '' : ` Bateria ${respostas.bateria} de 4.`);
@@ -736,18 +813,18 @@ async function enviarPorBluetooth(executar) {
 
 // ---------------------------------------------------------------- botões e atalhos
 
-async function simular() {
+async function simular(opcoes) {
   if (ocupado) return;
   travar(true);
   try {
     const r = await compilarComMensagens('simulou');
-    if (r) abrirSimulador(r);
+    if (r) abrirSimulador(r, opcoes);
   } finally {
     travar(false);
   }
 }
 
-$('btSimular').addEventListener('click', simular);
+$('btSimular').addEventListener('click', () => simular());
 if (temUsb) {
   $('btEnviar').addEventListener('click', () => enviarAoRobo(true));
   $('btGravar').addEventListener('click', () => enviarAoRobo(false));
@@ -761,7 +838,7 @@ if (temUsb) {
 if (temBluetooth) {
   $('blocoBluetooth').hidden = false;
   $('btGravarBluetooth').hidden = false;
-  $('estadoBluetooth').hidden = false;
+  $('estadoBluetooth').hidden = temUsb;          // no computador só aparece depois de um envio por Bluetooth
   $('btBluetooth').addEventListener('click', () => enviarPorBluetooth(true));
   $('btGravarBluetooth').addEventListener('click', () => enviarPorBluetooth(false));
   if (temUsb) {          // no computador o USB vem primeiro: o Bluetooth vai para as outras opções de envio
@@ -780,7 +857,7 @@ function guardarAgora() {
   $('guardado').textContent = salvar() ? 'Guardado neste navegador.' : 'Este navegador não deixa guardar: use Baixar .py.';
 }
 document.addEventListener('keydown', e => {           // Ctrl+S guarda; Ctrl+Shift+B envia, como no VS Code
-  if (!(e.ctrlKey || e.metaKey) || e.altKey || !$('sim').hidden) return;
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || (!$('sim').hidden && !simAoLado())) return;
   const tecla = e.key.toLowerCase();
   if (tecla === 's' && !e.shiftKey) { e.preventDefault(); guardarAgora(); }
   if (tecla === 'b' && e.shiftKey) { e.preventDefault(); temUsb ? enviarAoRobo(true) : temBluetooth ? enviarPorBluetooth(true) : simular(); }
@@ -987,7 +1064,7 @@ async function abrirDoLink() {
   limparMensagens();
   mensagem('info', `Programa "${escapar(limparNome(veio.nome))}" aberto do link`, '<p>Abrindo o simulador…</p>');
   desafioDoLink = veio.desafio ? {desafio: veio.desafio, semente: veio.semente} : null;
-  simular();
+  simular({rodar: false});
 }
 window.addEventListener('hashchange', abrirDoLink);       // link colado com a página já aberta
 
@@ -1009,8 +1086,8 @@ const exemplos = [{arquivo: '', titulo: 'Primeiro programa (luz, som e Funcionou
 fetch('projeto/arquivos.json', {cache: 'no-cache'}).then(r => r.json()).then(lista => {
   exemplos.push(...(lista.exemplos || []));
 }).catch(() => { /* sem a lista: fica só o primeiro programa */ }).finally(() => {
-  // um item do menu Arquivo para cada exemplo
-  $('listaExemplos').replaceChildren(...exemplos.map(e => {
+  // um item para cada exemplo no menu Arquivo e outro no painel ao lado
+  for (const lista of document.querySelectorAll('.lista-exemplos')) lista.replaceChildren(...exemplos.map(e => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'item';
@@ -1019,6 +1096,15 @@ fetch('projeto/arquivos.json', {cache: 'no-cache'}).then(r => r.json()).then(lis
     return b;
   }));
 });
+/** O simulador abre na pista do exemplo (um seguidor de linha precisa de uma linha): fica guardada como se a pessoa
+    a tivesse escolhido no seletor dele. */
+function escolherPista(pista) {
+  if (!$('sim').hidden) fecharSimulador();              // aberto, ele gravaria a pista dele por cima
+  try {
+    const s = JSON.parse(localStorage.getItem('est-simulador-v1')) || {};
+    localStorage.setItem('est-simulador-v1', JSON.stringify({...s, pista, desafio: ''}));
+  } catch (e) { /* sem armazenamento: abre na pista de sempre */ }
+}
 async function abrirExemplo(e) {
   const atual = editor.valor().trim();
   if (atual && atual !== INICIAL.trim() &&
@@ -1028,6 +1114,7 @@ async function abrirExemplo(e) {
     const r = await fetch(`exemplos/${e.arquivo}`, {cache: 'no-cache'});
     if (!r.ok) throw new Error(r.status);
     trocarPrograma(await r.text(), e.arquivo);
+    if (e.pista) escolherPista(e.pista);
   } catch (erro) {
     limparMensagens();
     mensagem('erro', 'Não consegui abrir o exemplo', '<p>Confira a internet e tente de novo.</p>');
@@ -1078,7 +1165,7 @@ function telaCheia(ligar, {navegador = true} = {}) {
       document.exitFullscreen().catch(() => {});
     }
   }
-  arrumarEditor();
+  arrumarSimulador();
 }
 $('btTelaCheia').addEventListener('click', () => telaCheia(!emTelaCheia()));
 // saiu da tela cheia do navegador (Esc ou F11): sai também da tela cheia da página
@@ -1101,6 +1188,7 @@ function abrirBlocos() {
     espelho = espelho || criarEditor($('pythonBlocos'), true);
     $('blockly').innerHTML = '<p class="carregando">Carregando os blocos…</p>';
     abrindo = globalThis.ESTBlocos.criar($('blockly'), codigo => {
+      if (codigo !== espelho.valor()) simuladorAntigo();
       espelho.trocar(codigo);
       if (blocos && modo === 'blocos') versaoEnquantoEscreve();
     }).then(api => { blocos = api; });
@@ -1301,6 +1389,7 @@ guardarVersao('ao abrir a página', {fonte: editor.valor(), nome: limparNome($('
 
 // menus (Arquivo e as outras opções de envio): abrem e fecham no botão; fecham ao escolher, ao clicar fora e no Esc
 const MENUS = [{botao: 'btExtras', menu: 'extras', texto: 'Arquivo'}, {botao: 'btExibir', menu: 'menuExibir', texto: 'Exibir'},
+               {botao: 'btAjuda', menu: 'menuAjuda', texto: 'Ajuda'},
                {botao: 'btMaisEnvio', menu: 'opcoesEnvio'}];
 function abrirMenu(m, abrir) {
   $(m.menu).classList.toggle('aberto', abrir);
@@ -1312,9 +1401,9 @@ for (const m of MENUS) {
     const abrir = !$(m.menu).classList.contains('aberto');
     for (const outro of MENUS) if (outro !== m) abrirMenu(outro, false);
     abrirMenu(m, abrir);
-    if (abrir) ([...$(m.menu).querySelectorAll('select, button')].find(b => !b.hidden) || $(m.menu)).focus();
+    if (abrir) ([...$(m.menu).querySelectorAll('select, button, a')].find(b => !b.hidden) || $(m.menu)).focus();
   });
-  for (const item of $(m.menu).querySelectorAll('button')) item.addEventListener('click', () => abrirMenu(m, false));
+  for (const item of $(m.menu).querySelectorAll('button, a')) item.addEventListener('click', () => abrirMenu(m, false));
 }
 document.addEventListener('click', e => {
   for (const m of MENUS) {
@@ -1325,12 +1414,22 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   for (const m of MENUS) if ($(m.menu).classList.contains('aberto')) { abrirMenu(m, false); $(m.botao).focus(); }
 });
-$('btVerPython').addEventListener('click', () => {
-  const aberto = $('btVerPython').closest('.espelho').classList.toggle('aberto');
+const CHAVE_ESPELHO = 'est-ver-python';
+function verPython(aberto) {
+  $('btVerPython').closest('.espelho').classList.toggle('aberto', aberto);
   $('btVerPython').setAttribute('aria-expanded', String(aberto));
-  $('btVerPython').textContent = aberto ? 'Esconder' : 'Ver';
-  if (aberto && espelho) espelho.atualizar();
+  $('btVerPython').textContent = aberto ? 'Esconder o Python' : 'Ver o Python';
+  arrumarEditor();
+}
+$('btVerPython').addEventListener('click', () => {
+  const aberto = $('btVerPython').getAttribute('aria-expanded') !== 'true';
+  verPython(aberto);
+  try { localStorage.setItem(CHAVE_ESPELHO, aberto ? '1' : '0'); } catch (e) { /* sem armazenamento */ }
 });
+// na primeira vez, o Python dos blocos aparece se couber ao lado deles
+let querVerPython = null;
+try { querVerPython = localStorage.getItem(CHAVE_ESPELHO); } catch (e) { /* sem armazenamento */ }
+verPython(querVerPython ? querVerPython === '1' : janelaLarga.matches);
 
 // ---------------------------------------------------------------- teclado de programação (celular e tablet)
 // Os símbolos que dão trabalho no teclado do celular e os comandos mais usados. Nos trechos, o que está entre « »
@@ -1403,9 +1502,15 @@ $('btInstalar').addEventListener('click', async () => {
 });
 window.addEventListener('appinstalled', () => { $('btInstalar').hidden = true; });
 
-// o link "Como enviar" (#ajuda) abre a caixa de ajuda
-for (const a of document.querySelectorAll('a[href="#ajuda"]')) a.addEventListener('click', () => { $('ajuda').open = true; });
-if (location.hash === '#ajuda') $('ajuda').open = true;
+// a ajuda abre pelo menu Ajuda e por um endereço terminado em #ajuda
+function abrirAjuda() {
+  if ($('ajuda').open) return;
+  if ($('ajuda').showModal) $('ajuda').showModal(); else $('ajuda').setAttribute('open', '');
+}
+$('btComoUsar').addEventListener('click', abrirAjuda);
+$('btFecharAjuda').addEventListener('click', () => { if ($('ajuda').close) $('ajuda').close(); else $('ajuda').removeAttribute('open'); });
+$('ajuda').addEventListener('click', e => { if (e.target === $('ajuda')) $('ajuda').close(); });      // clique fora
+if (location.hash === '#ajuda') abrirAjuda();
 
 iniciarCompilador();
 abrirDoLink();

@@ -125,6 +125,7 @@ def main():
     espelhar(RAIZ, DESTINO / 'projeto', [RAIZ / f'{m}.py' for m in modulos] + [RAIZ / e for e in extras])
 
     titulos = {arq: titulo for arq, titulo, _ in publicar_simulador.EXEMPLOS}
+    pistas = {arq: pista for arq, _, pista in publicar_simulador.EXEMPLOS}      # a pista em que o exemplo faz sentido
     exemplos = sorted((RAIZ / 'exemplos').glob('*.py'))
     espelhar(RAIZ / 'exemplos', DESTINO / 'exemplos', exemplos)
     origem = RAIZ / 'simulador'
@@ -134,7 +135,8 @@ def main():
 
     lista = {
         'arquivos': [f'{m}.py' for m in modulos] + extras,
-        'exemplos': [{'arquivo': a.name, 'titulo': titulos.get(a.name, a.stem.replace('_', ' '))} for a in exemplos],
+        'exemplos': [{'arquivo': a.name, 'titulo': titulos.get(a.name, a.stem.replace('_', ' ')),
+                      'pista': pistas.get(a.name, '')} for a in exemplos],
         'offline': arquivos_offline(),
     }
     with open(DESTINO / 'projeto' / 'arquivos.json', 'w', encoding='utf-8', newline='\n') as f:

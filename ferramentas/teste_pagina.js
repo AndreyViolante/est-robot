@@ -265,7 +265,7 @@ async function main() {
 
     // ---- tela cheia: os blocos ocupam a janela (sem o topo e o painel), fica guardada e o botão volta
     const medir = () => pagina.evaluate(() => ({
-      topo: getComputedStyle(document.querySelector('.topo')).display,
+      topo: getComputedStyle(document.querySelector('.marca')).display,
       largura: Math.round(100 * document.querySelector('.editor').getBoundingClientRect().width / innerWidth),
       blocos: Math.round(100 * document.getElementById('blockly').getBoundingClientRect().height / innerHeight),
       guardada: localStorage.getItem('est-tela-cheia')}));

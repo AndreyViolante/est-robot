@@ -5,7 +5,7 @@
 <!-- resizes-content: no celular, o teclado diminui a página, e a barra de programação fica logo acima dele -->
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="description" content="Programe o robô EST pelo navegador, sem instalar nada: em Python ou com blocos, simule e envie pelo USB ou pelo Bluetooth.">
-<meta name="theme-color" content="#0d1222">
+<meta name="theme-color" content="#14161b">
 <title>Programar o robô EST</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icones/icone-32.png" sizes="32x32" type="image/png">
@@ -15,22 +15,12 @@
 <link rel="stylesheet" href="programar.css">
 </head>
 <body>
-<header class="topo">
+<!-- o cabeçalho é a fita preta da pista: ela desce pelo painel ao lado, com o robô em cima (.cena) -->
+<header class="barra">
   <a class="marca" href="../" title="Voltar ao início do EST-LAB">
     <span class="leds" aria-hidden="true"><i class="led azul"></i><i class="led roxo"></i><i class="led vermelho"></i></span>
-    EST-LAB <b>programar</b>
+    <span class="marca-nome">EST-LAB</span>
   </a>
-  <nav class="links" aria-label="Ajuda e atalhos">
-    <button id="btInstalar" class="bt pequeno instalar" type="button" hidden
-            title="Põe a página na tela inicial, como um aplicativo (funciona sem internet)">Instalar</button>
-    <a href="../cola-do-aluno.pdf" target="_blank" rel="noopener">Cola<span class="so-largo"> de comandos</span></a>
-    <a href="#ajuda">Ajuda</a>
-  </nav>
-</header>
-
-<main class="layout">
-  <section class="cartao editor" aria-label="Programa">
-    <div class="barra">
       <div class="abas" role="tablist" aria-label="Como escrever o programa">
         <button id="abaPython" class="aba" type="button" role="tab" aria-selected="true" aria-controls="areaPython">Python</button>
         <button id="abaBlocos" class="aba" type="button" role="tab" aria-selected="false" aria-controls="areaBlocos">Blocos</button>
@@ -44,7 +34,7 @@
           <button id="btExtras" class="bt pequeno" type="button" aria-expanded="false" aria-controls="extras">Arquivo ▾</button>
           <div class="menu" id="extras">
             <span class="grupo">Exemplos</span>
-            <div id="listaExemplos" class="lista-exemplos"></div>
+            <div class="lista-exemplos"></div>
             <span class="separador" role="separator"></span>
             <button id="btAbrir" class="item" type="button" title="Do computador; um projeto da IDE EST vira Python">Abrir do computador (.py ou .est)…</button>
             <button id="btBaixar" class="item" type="button" title="Para guardar ou abrir no VS Code">Baixar .py</button>
@@ -69,9 +59,18 @@
                     title="Letras, blocos e simulador maiores, para a aula no projetor (fica guardado neste navegador)">Modo projetor</button>
           </div>
         </div>
+        <div class="menu-ajuda">
+          <button id="btAjuda" class="bt pequeno" type="button" aria-expanded="false" aria-controls="menuAjuda">Ajuda ▾</button>
+          <div class="menu" id="menuAjuda">
+            <button id="btComoUsar" class="item" type="button">Como usar esta página</button>
+            <a class="item" href="../cola-do-aluno.pdf" target="_blank" rel="noopener">Cola de comandos (PDF)</a>
+            <button id="btInstalar" class="item" type="button" hidden
+                    title="Põe a página na tela inicial, como um aplicativo (funciona sem internet)">Instalar como aplicativo</button>
+          </div>
+        </div>
       </div>
       <div class="executar">
-        <button id="btSimular" class="bt" type="button" title="Compila e mostra o robô andando no simulador">Simular</button>
+        <button id="btSimular" class="bt simular" type="button" title="Compila e roda o programa no robô do simulador"><svg class="play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>Simular</button>
         <span id="blocoEnvio" class="envio"><button id="btEnviar" class="bt principal" type="button"
               title="Compila, envia pelo USB e já executa (Ctrl+Shift+B)">Enviar ao robô</button></span>
         <!-- Bluetooth (Web Serial): Chrome do Android e do computador. Ainda não conferido no robô. -->
@@ -87,25 +86,29 @@
         </div>
       </div>
       <input id="arquivo" type="file" accept=".py,.est,text/x-python,text/plain" hidden>
-    </div>
+</header>
+
+<main class="layout">
+  <section class="editor" aria-label="Programa">
     <div class="area-codigo" id="areaPython" role="tabpanel" aria-labelledby="abaPython">
       <textarea id="codigo" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Código do programa"></textarea>
     </div>
     <div class="area-blocos" id="areaBlocos" role="tabpanel" aria-labelledby="abaBlocos" hidden>
       <div class="blockly" id="blockly"></div>
-      <div class="espelho">
-        <div class="espelho-barra">
-          <span>Python destes blocos</span>
-          <button id="btVerPython" class="bt pequeno ver-python" type="button" aria-expanded="false" aria-controls="espelhoCodigo">Ver</button>
-          <button id="btTrazer" class="bt pequeno" type="button" title="Troca estes blocos pelo programa da aba Python (o que não tem bloco vira um bloco Python, com a linha como está)">Trazer da aba Python</button>
-          <button id="btLevar" class="bt pequeno" type="button" title="Copia este Python para a aba Python, para continuar escrevendo em texto">Copiar para a aba Python</button>
-        </div>
+      <div class="espelho aberto">
         <div class="espelho-codigo" id="espelhoCodigo">
           <textarea id="pythonBlocos" spellcheck="false" aria-label="Python gerado pelos blocos (só leitura)"></textarea>
         </div>
+        <div class="espelho-barra">
+          <button id="btVerPython" class="bt pequeno" type="button" aria-expanded="true" aria-controls="espelhoCodigo">Esconder o Python</button>
+          <span class="espelho-trocas">
+            <button id="btTrazer" class="bt pequeno" type="button" title="Troca estes blocos pelo programa da aba Python (o que não tem bloco vira um bloco Python, com a linha como está)">Trazer da aba Python</button>
+            <button id="btLevar" class="bt pequeno" type="button" title="Copia este Python para a aba Python, para continuar escrevendo em texto">Copiar para a aba Python</button>
+          </span>
+        </div>
       </div>
     </div>
-    <p class="nota rodape-editor"><span id="guardado">O programa fica guardado neste navegador.</span>
+    <p class="rodape-editor"><span id="guardado">O programa fica guardado neste navegador.</span>
       <span class="so-largo">Ctrl+S guarda uma versão. Ctrl+Shift+B envia ao robô.</span></p>
   </section>
 
@@ -116,29 +119,68 @@
     <div class="teclas comandos" id="teclasComandos"></div>
   </div>
 
-  <aside class="painel">
-    <section class="cartao console" aria-labelledby="tituloMensagens">
+  <aside class="painel" aria-label="Robô">
+    <!-- a pista: a fita sai do cabeçalho e o robô chega por ela. A luz do robô segue o que aconteceu com o programa:
+         azul = compilou, vermelha = erro (programar.css). Só ilustração: o estado está escrito logo abaixo. -->
+    <div class="cena" aria-hidden="true">
+      <svg viewBox="0 0 340 230" preserveAspectRatio="xMidYMin slice">
+        <defs><pattern id="piso" width="20" height="20" patternUnits="userSpaceOnUse"><path class="cena-grade" d="M20 0H0V20"/></pattern></defs>
+        <rect class="cena-piso" width="340" height="230"/>
+        <rect width="340" height="230" fill="url(#piso)"/>
+        <path class="cena-fita" d="M262 -10V58C262 100 236 112 196 112H122C78 112 62 138 62 172V240"/>
+        <g class="cena-robo">
+          <rect class="roda" x="-18" y="-33" width="30" height="11" rx="2"/><rect class="roda" x="-18" y="22" width="30" height="11" rx="2"/>
+          <rect class="corpo" x="-34" y="-23" width="64" height="46" rx="6"/>
+          <rect class="tela" x="-25" y="-15" width="24" height="30" rx="2"/>
+          <circle class="luz" cx="11" cy="0" r="6"/>
+          <rect class="sensor" x="30" y="-14" width="7" height="9" rx="1"/><rect class="sensor" x="30" y="5" width="7" height="9" rx="1"/>
+        </g>
+      </svg>
+    </div>
+
+    <section class="console" aria-labelledby="tituloMensagens">
       <div class="console-topo">
         <h2 id="tituloMensagens">Mensagens</h2>
-        <button id="btFecharMensagens" class="bt pequeno fechar-mensagens" type="button"
-                title="Apaga as mensagens e esconde esta caixa (na tela cheia)">Fechar</button>
+        <button id="btFecharMensagens" class="bt pequeno fechar-mensagens" type="button" title="Apaga as mensagens">Fechar</button>
       </div>
       <div id="mensagens" class="mensagens" aria-live="polite">
         <p class="vazio">Erros, avisos e o resultado do envio aparecem aqui.</p>
       </div>
     </section>
 
-    <section class="cartao conexao" aria-labelledby="tituloConexao">
-      <h2 id="tituloConexao">Conexão</h2>
-      <p class="python" id="estadoPython" role="status">Preparando o Python do navegador…</p>
+    <section class="conexao" aria-labelledby="tituloConexao">
+      <h2 id="tituloConexao">Robô</h2>
       <p class="robo" id="estadoRobo" role="status"></p>
       <p class="robo" id="estadoBluetooth" role="status" hidden>Pareie o robô no Bluetooth do aparelho antes (senha 1234).</p>
       <p class="sem-usb" id="semUsb" hidden>Para enviar ao robô, abra esta página no Chrome ou no Edge de um computador
         ou Chromebook (pelo USB), ou no Chrome do Android (pelo Bluetooth). Aqui dá para escrever e simular.</p>
+      <p class="dica-simular">Sem o robô por perto? <b>Simular</b> roda o programa aqui na página.</p>
+      <p class="python" id="estadoPython" role="status">Preparando o Python do navegador…</p>
     </section>
 
-    <details class="cartao ajuda" id="ajuda">
-      <summary>Ajuda</summary>
+    <section class="comecar" aria-labelledby="tituloComecar">
+      <h2 id="tituloComecar">Começar por um exemplo</h2>
+      <div class="lista-exemplos"></div>
+    </section>
+  </aside>
+
+  <!-- numa janela larga o simulador abre ao lado do código; numa estreita, por cima de tudo -->
+  <div class="sim" id="sim" hidden role="dialog" aria-label="Simulador">
+    <div class="sim-barra">
+      <button id="btFecharSim" class="bt pequeno" type="button">Voltar ao código</button>
+      <span class="sim-titulo" id="simTitulo">Simulador</span>
+      <button id="btAmpliarSim" class="bt pequeno" type="button" aria-pressed="false"
+              title="O simulador ocupa a janela inteira">Ampliar</button>
+    </div>
+    <iframe id="quadroSim" title="Simulador do robô EST"></iframe>
+  </div>
+</main>
+
+<dialog class="versoes ajuda" id="ajuda" aria-labelledby="ajudaTitulo">
+  <div class="versoes-topo">
+    <h2 id="ajudaTitulo">Como usar esta página</h2>
+    <button id="btFecharAjuda" class="bt pequeno" type="button">Fechar</button>
+  </div>
       <h3>Enviar pelo cabo USB</h3>
       <ol>
         <li>Use o Chrome ou o Edge num computador ou Chromebook.</li>
@@ -155,9 +197,9 @@
       <p>No Chrome, ligue o Bluetooth do robô e pareie nas configurações do aparelho (a senha costuma ser
         <code>1234</code>). Depois use <b>Enviar por Bluetooth</b> e escolha o robô na lista. O envio por Bluetooth
         ainda não foi conferido no robô: se não funcionar, conte o que apareceu nas mensagens. <b>Instalar</b>, no
-        alto, põe esta página na tela inicial, como um aplicativo.</p>
+        menu Ajuda, põe esta página na tela inicial, como um aplicativo.</p>
       <h3>Blocos e Python</h3>
-      <p>Na aba <b>Blocos</b> o programa é montado arrastando blocos, e ao lado aparece o Python que eles geram.
+      <p>Na aba <b>Blocos</b> o programa é montado arrastando blocos, e ao lado aparece o Python que eles geram, com as mesmas cores.
         <b>Copiar para a aba Python</b> leva esse código para a aba Python, para continuar escrevendo, e
         <b>Trazer da aba Python</b> faz o caminho de volta: o programa da aba Python vira blocos. O que ainda não tem
         bloco vira um bloco cinza "Python", com a linha como está.</p>
@@ -173,9 +215,7 @@
       <h3>Sem internet</h3>
       <p>Depois da primeira visita, esta página funciona sem internet neste navegador: o editor, os blocos, o
         simulador e o envio ao robô.</p>
-    </details>
-  </aside>
-</main>
+</dialog>
 
 <dialog class="versoes" id="versoes" aria-labelledby="versoesTitulo">
   <div class="versoes-topo">
@@ -189,14 +229,6 @@
   <p class="nota" id="semVersoes" hidden>Nenhuma versão guardada ainda.</p>
   <ol class="lista-versoes" id="listaVersoes"></ol>
 </dialog>
-
-<div class="sim" id="sim" hidden role="dialog" aria-modal="true" aria-label="Simulador">
-  <div class="sim-barra">
-    <button id="btFecharSim" class="bt" type="button">Voltar ao código</button>
-    <span class="sim-titulo" id="simTitulo">Simulador</span>
-  </div>
-  <iframe id="quadroSim" title="Simulador do robô EST"></iframe>
-</div>
 
 <noscript><p class="cartao">Esta página precisa de JavaScript ligado.</p></noscript>
 

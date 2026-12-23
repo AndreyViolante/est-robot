@@ -1,42 +1,57 @@
-/* Página de programar o robô EST pelo navegador. Cores e tipos seguem o simulador e a página do projeto.
-   Organização de editor de verdade (como o MakeCode e o Pybricks Code): a barra do editor tem o que se usa o
-   tempo todo (Python/Blocos, nome, Arquivo, Versões, Simular, Enviar); a coluna ao lado tem as mensagens e o
-   estado do robô. Botões retos, títulos normais, sem emojis nem sombras. */
+/* Página de programar o robô EST pelo navegador.
+   A página é uma bancada, sem cartões: o cabeçalho é a fita preta da pista e desce pelo painel ao lado, com o robô em
+   cima; o editor vai de ponta a ponta. A coluna da direita é o lugar do robô: o estado dele, as mensagens e, ao
+   apertar Simular, o simulador, com o código à vista. Um botão cheio só: Simular, ou Enviar com o robô ligado.
+   Botões retos, títulos normais, sem emojis. */
 :root {
-  --bg: #f1f3f8;
-  --fg: #0d1222;
-  --muted: #586079;
-  --line: #d4d9e4;
+  --bg: #f1f3f5;
+  --fg: #14161b;
+  --muted: #545c6b;
+  --line: #d3d8df;
   --panel: #ffffff;
-  --code-bg: #0f1424;
-  --code-fg: #dfe5f5;
-  --code-muted: #7f8aa8;
+  --fita: #14161b;          /* a fita da pista: cabeçalho e linha do painel */
+  --piso: #e3e7ec;
+  --grade: #d3d9e0;
+  --code-bg: #ffffff;
+  --code-fg: #14161b;
+  --code-muted: #626b7b;
   --led-azul: #2250ff;
   --led-roxo: #7a3ee3;
   --led-vermelho: #e2363a;
-  --ok: #1d7f4e;
-  --alerta: #a35a00;
-  --erro: #c4252b;
-  --raio: 6px;
+  --ok: #1b7a45;
+  --alerta: #96540a;
+  --erro: #bf1f2d;
+  /* a cor de cada comando no Python = a do bloco dele (CORES do modo_blocos.js); no escuro, mais claras */
+  --c-movimento: #1f57e0; --c-sensores: #0a7285; --c-esperar: #8a6100; --c-decidir: #c04a00; --c-repetir: #1b7a45;
+  --c-tela: #7a3ee3; --c-contas: #5d6b12; --c-variaveis: #b02a83; --c-competicao: #bf1f2d;
+  --raio: 5px;
   --body: "Segoe UI", system-ui, -apple-system, sans-serif;
+  /* Bahnschrift: o desenho das placas de trânsito e das máquinas, já vem no Windows 10 e 11 */
+  --placa: Bahnschrift, "DIN Alternate", Roboto, "Segoe UI", system-ui, sans-serif;
   --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0a0d16; --fg: #e7ebf6; --muted: #98a1b8; --line: #232a3e; --panel: #121727;
-    --code-bg: #060912; --code-fg: #dfe5f5;
-    --led-azul: #6187ff; --led-roxo: #a57dff; --led-vermelho: #ff6064;
-    --ok: #4cc38a; --alerta: #f0a94b; --erro: #ff6b70;
+    --bg: #14171f; --fg: #eceef3; --muted: #a2a9b8; --line: #323847; --panel: #1b1f29;
+    --fita: #000000; --piso: #3a4150; --grade: #475063;
+    --code-bg: #1b1f29; --code-fg: #eceef3; --code-muted: #8f98ab;
+    --led-azul: #7f9dff; --led-roxo: #b394ff; --led-vermelho: #ff7579;
+    --ok: #4cc38a; --alerta: #f0a94b; --erro: #ff7b80;
+    --c-movimento: #8fabff; --c-sensores: #54c4da; --c-esperar: #dcb04a; --c-decidir: #ff9a5c; --c-repetir: #5fcb90;
+    --c-tela: #bda2ff; --c-contas: #b9ca5c; --c-variaveis: #f08ac8; --c-competicao: #ff8a8f;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0a0d16; --fg: #e7ebf6; --muted: #98a1b8; --line: #232a3e; --panel: #121727;
-  --code-bg: #060912; --code-fg: #dfe5f5;
-  --led-azul: #6187ff; --led-roxo: #a57dff; --led-vermelho: #ff6064;
-  --ok: #4cc38a; --alerta: #f0a94b; --erro: #ff6b70;
-  color-scheme: dark;
+    --bg: #14171f; --fg: #eceef3; --muted: #a2a9b8; --line: #323847; --panel: #1b1f29;
+    --fita: #000000; --piso: #3a4150; --grade: #475063;
+    --code-bg: #1b1f29; --code-fg: #eceef3; --code-muted: #8f98ab;
+    --led-azul: #7f9dff; --led-roxo: #b394ff; --led-vermelho: #ff7579;
+    --ok: #4cc38a; --alerta: #f0a94b; --erro: #ff7b80;
+    --c-movimento: #8fabff; --c-sensores: #54c4da; --c-esperar: #dcb04a; --c-decidir: #ff9a5c; --c-repetir: #5fcb90;
+    --c-tela: #bda2ff; --c-contas: #b9ca5c; --c-variaveis: #f08ac8; --c-competicao: #ff8a8f;
+    color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -52,167 +67,192 @@ html.travado { overflow: hidden; }
 html.projetor { font-size: 125%; }
 html.projetor body { font-size: 19px; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.nota { font-size: 0.85rem; color: var(--muted); margin: 8px 0 0; }
 
-/* ---- topo ---- */
-.topo { display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap;
-        padding: 10px clamp(16px, 3vw, 28px); border-bottom: 1px solid var(--line); background: var(--panel); }
-.marca { display: flex; align-items: center; gap: 10px; font: 600 0.95rem var(--mono); text-decoration: none; }
-.marca:hover { text-decoration: underline; text-underline-offset: 4px; }
-.marca b { color: var(--led-azul); }
-.leds { display: inline-flex; gap: 5px; }
+/* ---- a fita: um cabeçalho só, com tudo que se usa o tempo todo ---- */
+.barra { position: relative; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: 56px;
+         padding: 8px 16px; background: var(--fita); color: #fff; font-family: var(--placa); }
+.barra :focus-visible { outline-color: #9db4ff; }
+.marca { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 1.1rem; text-decoration: none; white-space: nowrap; }
+.marca:hover .marca-nome { text-decoration: underline; text-underline-offset: 4px; }
+.leds { display: inline-flex; gap: 4px; }
 .led { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-.led.azul { background: var(--led-azul); } .led.roxo { background: var(--led-roxo); } .led.vermelho { background: var(--led-vermelho); }
-.links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; font-size: 0.9rem; }
-.links a { text-decoration: none; color: var(--muted); }
-.links a:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+.led.azul { background: #5f82ff; } .led.roxo { background: #a57dff; } .led.vermelho { background: #ff5a5f; }
 
-/* ---- layout: o editor e, ao lado, as mensagens ---- */
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 16px;
-          padding: 16px clamp(16px, 3vw, 28px) 24px; align-items: start; }
-.cartao { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; min-width: 0; }
-.cartao h2 { font-size: 0.95rem; font-weight: 600; margin: 0 0 8px; }
-.painel { display: flex; flex-direction: column; gap: 12px; min-width: 0; position: sticky; top: 12px;
-          max-height: calc(100vh - 24px); overflow: auto; scrollbar-width: thin; }
-.nota { font-size: 0.82rem; color: var(--muted); margin: 8px 0 0; }
+.abas { display: inline-flex; padding: 3px; border-radius: var(--raio); background: #333844; }
+.aba { border: 0; background: transparent; padding: 4px 16px; border-radius: 3px; font-weight: 600; cursor: pointer; color: #d5d9e2; }
+.aba[aria-selected="true"] { background: #fff; color: #14161b; }
+.aba:hover:not([aria-selected="true"]) { color: #fff; }
 
-/* ---- editor ---- */
-.editor { display: grid; gap: 10px; }
-.barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-.ferramentas { display: inline-flex; align-items: center; gap: 6px; }
-.executar { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
-.campo { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--muted); min-width: 0; }
-.campo input, .campo select { border: 1px solid var(--line); border-radius: var(--raio); padding: 4px 8px; background: var(--bg);
-                              color: var(--fg); min-width: 0; }
-.campo.nome input { width: 14ch; font-family: var(--mono); }
-.campo.nome span { font-family: var(--mono); margin-left: -4px; }
-.campo select { max-width: 15em; }
-.area-codigo { border-radius: var(--raio); overflow: hidden; background: var(--code-bg); }
-.area-codigo textarea, .area-codigo .CodeMirror { height: clamp(340px, calc(100vh - 190px), 1000px); }
-.area-codigo textarea { display: block; width: 100%; border: 0; resize: vertical; padding: 12px 14px; background: var(--code-bg);
-                        color: var(--code-fg); font: 0.95rem/1.6 var(--mono); tab-size: 4; }
-.rodape-editor { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin: 0; }
+.campo { display: inline-flex; align-items: center; min-width: 0; font: 0.92rem var(--mono); color: #aeb5c4; }
+.campo input { width: 20ch; min-width: 0; padding: 4px 2px; border: 0; border-bottom: 1px solid #596073; border-radius: 0;
+               background: transparent; color: #fff; }
+.campo input:hover { border-bottom-color: #fff; }
 
-/* abas Python | Blocos: um seletor de duas partes */
-.abas { display: inline-flex; border: 1px solid var(--line); border-radius: var(--raio); overflow: hidden; }
-.aba { border: 0; background: var(--panel); padding: 4px 14px; font-weight: 600; cursor: pointer; color: var(--muted); }
-.aba + .aba { border-left: 1px solid var(--line); }
-.aba[aria-selected="true"] { background: var(--fg); color: var(--bg); }
-.aba:hover:not([aria-selected="true"]) { color: var(--fg); }
+.ferramentas { display: inline-flex; align-items: center; gap: 2px; }
+.ferramentas .bt { border-color: transparent; background: transparent; color: #e6e9f0; font-weight: 500; }
+.ferramentas .bt:hover, .ferramentas .bt[aria-expanded="true"] { background: #333844; border-color: transparent; }
+.executar { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
 
-/* menus (Arquivo e as outras opções de envio) */
-.menu-arquivo, .menu-exibir, .menu-envio { position: relative; }
-.menu { position: absolute; top: calc(100% + 4px); left: 0; z-index: 30; min-width: 250px; width: max-content;
-        max-width: min(380px, calc(100vw - 24px)); display: none; padding: 4px;
-        background: var(--panel); border: 1px solid var(--line); border-radius: var(--raio);
-        box-shadow: 0 6px 20px rgba(13, 18, 34, 0.16); }
+/* ---- botões ---- */
+.bt { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 15px; border-radius: var(--raio);
+      cursor: pointer; border: 1px solid var(--line); background: var(--panel); font: 600 0.98rem var(--placa); white-space: nowrap; }
+.bt:hover:not(:disabled) { border-color: var(--fg); }
+.bt.pequeno { padding: 4px 10px; font-size: 0.92rem; }
+.bt.seta { padding-inline: 9px; }
+.bt:disabled { opacity: 0.55; cursor: progress; }
+.play { width: 0.75em; height: 0.75em; fill: currentColor; }
+/* no cabeçalho só um é cheio: Simular; com o robô ligado no USB (body.com-robo), Enviar */
+.executar > .bt, .executar .envio .bt, .executar .bt.seta { background: transparent; border-color: #6d7589; color: #fff; }
+.executar .bt:hover:not(:disabled) { border-color: #fff; }
+body:not(.com-robo) .executar > .simular,
+body.com-robo .executar .envio .bt, body.com-robo .executar .bt.seta { background: #2f5bff; border-color: #2f5bff; }
+body:not(.com-robo) .executar > .simular:hover:not(:disabled),
+body.com-robo .executar .envio .bt:hover:not(:disabled), body.com-robo .executar .bt.seta:hover { background: #4a70ff; border-color: #4a70ff; }
+/* Enviar e a setinha das outras opções de envio formam um botão dividido */
+.executar:has(.envio:not([hidden])) .menu-envio:not([hidden]) .bt.seta { margin-left: -9px; border-radius: 0 var(--raio) var(--raio) 0; }
+.executar:has(.menu-envio:not([hidden])) .envio .bt { border-radius: var(--raio) 0 0 var(--raio); }
+body.com-robo .executar .bt.seta { border-left-color: rgba(255, 255, 255, 0.5); }
+
+/* menus do cabeçalho */
+.menu-arquivo, .menu-exibir, .menu-ajuda, .menu-envio { position: relative; }
+.menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; min-width: 250px; width: max-content;
+        max-width: min(380px, calc(100vw - 24px)); display: none; padding: 5px; font-family: var(--body);
+        background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: var(--raio);
+        box-shadow: 0 8px 24px rgba(10, 12, 18, 0.22); }
 .menu-envio .menu { left: auto; right: 0; min-width: 210px; }
 .menu.aberto { display: grid; }
-.menu .grupo { display: block; padding: 6px 10px 2px; font-size: 0.78rem; color: var(--muted); }
-.menu .separador { display: block; height: 1px; background: var(--line); margin: 4px 6px; }
-.lista-exemplos { display: grid; }
+.menu .grupo { display: block; padding: 6px 10px 2px; font-size: 0.82rem; color: var(--muted); }
+.menu .separador { display: block; height: 1px; background: var(--line); margin: 5px 10px; }
+.menu .lista-exemplos { display: grid; }
+.menu .item { display: block; text-align: left; width: 100%; border: 0; background: transparent; padding: 7px 10px;
+              border-radius: 3px; cursor: pointer; color: var(--fg); text-decoration: none; font: 400 0.95rem var(--body); }
+.menu .item:hover, .menu .item:focus-visible { background: var(--bg); }
 /* itens que ligam e desligam (Tela cheia, Modo projetor): a marca de ligado na frente */
 .menu .item[aria-pressed] { display: flex; align-items: center; gap: 8px; }
 .menu .item[aria-pressed]::before { content: ""; width: 13px; flex: none; font-weight: 700; color: var(--led-azul); text-align: center; }
 .menu .item[aria-pressed="true"]::before { content: "✓"; }
-.menu .item { display: block; text-align: left; width: 100%; border: 0; background: transparent; padding: 7px 10px;
-              border-radius: 4px; cursor: pointer; }
-.menu .item:hover, .menu .item:focus-visible { background: var(--bg); }
 
-/* área de blocos: blocos à esquerda, o Python que eles geram à direita */
-.area-blocos { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 10px;
-               height: clamp(380px, calc(100vh - 190px), 1000px); }
-/* isolation: a caixa de categorias do Blockly tem z-index alto e passava por cima do simulador (.sim, z-index 10) */
-.blockly { position: relative; min-height: 0; min-width: 0; border-radius: var(--raio); overflow: hidden; border: 1px solid var(--line);
-           background: var(--bg); isolation: isolate; }
-.blockly .carregando { margin: 0; padding: 16px; color: var(--muted); }
-.blockly .blocklyToolboxCategoryLabel { font: 600 0.88rem var(--body); }
-@media (max-width: 600px) {
-  .blockly .blocklyToolboxCategoryLabel { font-size: 0.74rem; }
-  .blockly .blocklyToolboxCategory { padding-right: 2px; }
+/* ---- a bancada: o editor e o lugar do robô, de ponta a ponta ---- */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+.editor { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; background: var(--code-bg); }
+.painel { min-width: 0; min-height: 0; background: var(--bg); border-left: 1px solid var(--line); }
+@media (min-width: 901px) {
+  body { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; overflow: hidden; }
+  .layout { min-height: 0; }
+  .painel { overflow: auto; scrollbar-width: thin; }
 }
-.espelho { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--code-bg); border-radius: var(--raio);
-           overflow: hidden; }
-.espelho-barra { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-                 padding: 8px 10px; color: var(--code-fg); font: 600 0.8rem var(--mono); border-bottom: 1px solid #222a40; }
-.espelho-barra .bt { color: var(--code-fg); border-color: #3a4566; background: transparent; }
-.espelho-codigo { flex: 1; min-height: 0; }
+.area-codigo { min-height: 0; background: var(--code-bg); }
+.area-codigo textarea, .area-codigo .CodeMirror { height: 100%; }
+.area-codigo textarea { display: block; width: 100%; border: 0; resize: none; padding: 14px 16px; background: var(--code-bg);
+                        color: var(--code-fg); font: 1rem/1.65 var(--mono); tab-size: 4; }
+.rodape-editor { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin: 0; padding: 5px 16px;
+                 border-top: 1px solid var(--line); background: var(--bg); font-size: 0.82rem; color: var(--muted); }
+
+/* ---- blocos: a área toda; o Python deles ao lado, que dá para esconder ---- */
+.area-blocos { display: grid; min-height: 0; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto; }
+/* isolation: a caixa de categorias do Blockly tem z-index alto e passava por cima do simulador (.sim, z-index 10) */
+.blockly { position: relative; min-height: 0; min-width: 0; overflow: hidden; background: var(--panel); isolation: isolate; }
+.blockly .carregando { margin: 0; padding: 16px; color: var(--muted); }
+.espelho { display: contents; }
+.espelho-codigo { display: none; width: clamp(260px, 24vw, 420px); min-height: 0; border-left: 1px solid var(--line); }
+.espelho.aberto .espelho-codigo { display: block; }
 .espelho-codigo textarea, .espelho-codigo .CodeMirror { height: 100%; }
+.espelho-codigo .CodeMirror { font-size: 0.9rem; }
 .espelho-codigo textarea { display: block; width: 100%; border: 0; resize: none; padding: 12px 14px; background: var(--code-bg);
                            color: var(--code-fg); font: 0.9rem/1.6 var(--mono); }
 .espelho .CodeMirror-cursor { display: none; }
-@media (max-width: 1100px) {
-  .area-blocos { grid-template-columns: minmax(0, 1fr); height: auto; }
-  .blockly { height: clamp(360px, 62vh, 760px); }
-  .espelho-codigo, .espelho-codigo .CodeMirror, .espelho-codigo textarea { height: auto; max-height: 40vh; }
-  .espelho-codigo .CodeMirror { height: auto; }
-  .espelho-codigo .CodeMirror-scroll { max-height: 40vh; }
-}
+.espelho-barra { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+                 padding: 7px 16px; border-top: 1px solid var(--line); background: var(--bg); }
+.espelho-trocas { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+/* as categorias: linhas altas, com a cor do bloco numa faixa larga; a escolhida fica cheia */
+.blockly .blocklyToolbox, .blockly .blocklyToolboxDiv { padding: 8px 0; border-right: 1px solid var(--line); }
+.blockly .blocklyToolboxCategory { height: auto; margin: 0 0 2px; padding: 5px 16px 5px 4px; border-left-width: 10px !important; }
+.blockly .blocklyToolboxCategoryLabel { font: 600 0.98rem/1.5 var(--placa); }
+.blockly .blocklyToolboxSelected .blocklyToolboxCategoryLabel { color: #fff; }
+.blockly .blocklyScrollbarHandle { rx: 4px; }
+@media (max-width: 1600px) { html.com-sim .espelho.aberto .espelho-codigo { display: none; } html.com-sim #btVerPython { display: none; } }
 
-/* CodeMirror sempre escuro, como os blocos de código da página do projeto */
-.CodeMirror { background: var(--code-bg); color: var(--code-fg); font: 0.95rem/1.6 var(--mono); }
-.CodeMirror-gutters { background: var(--code-bg); border-right: 1px solid #222a40; }
-.CodeMirror-linenumber { color: #56607c; padding: 0 8px 0 6px; }
-.CodeMirror-cursor { border-left: 2px solid #fff; }
-.CodeMirror-selected, .CodeMirror-focused .CodeMirror-selected { background: rgba(97, 135, 255, 0.32); }
-.CodeMirror-line::selection, .CodeMirror-line > span::selection, .CodeMirror-line > span > span::selection { background: rgba(97, 135, 255, 0.32); }
-.CodeMirror-activeline-background { background: rgba(255, 255, 255, 0.04); }
-.CodeMirror-matchingbracket { color: #fff !important; background: rgba(97, 135, 255, 0.35); }
-.CodeMirror-nonmatchingbracket { color: #ffb4b6 !important; }
+/* ---- o código: claro no tema claro (lê melhor no projetor), escuro no escuro ---- */
+.CodeMirror { background: var(--code-bg); color: var(--code-fg); font: 1rem/1.65 var(--mono); }
+.CodeMirror-lines { padding: 10px 0; }
+.CodeMirror pre.CodeMirror-line, .CodeMirror pre.CodeMirror-line-like { padding-left: 12px; }
+.CodeMirror-gutters { background: var(--code-bg); border-right: 1px solid var(--line); }
+.CodeMirror-linenumber { color: var(--code-muted); padding: 0 8px 0 10px; }
+.CodeMirror-cursor { border-left: 2px solid var(--code-fg); }
+.CodeMirror-selected, .CodeMirror-focused .CodeMirror-selected { background: rgba(60, 105, 255, 0.22); }
+.CodeMirror-line::selection, .CodeMirror-line > span::selection, .CodeMirror-line > span > span::selection { background: rgba(60, 105, 255, 0.22); }
+.CodeMirror-matchingbracket { color: var(--code-fg) !important; background: rgba(60, 105, 255, 0.24); }
+.CodeMirror-nonmatchingbracket { color: var(--erro) !important; }
+.cm-s-default .cm-keyword, .cm-s-default .cm-operator, .cm-s-default .cm-punctuation, .cm-s-default .cm-variable, .cm-s-default .cm-def,
+.cm-s-default .cm-variable-2, .cm-s-default .cm-property, .cm-s-default .cm-builtin { color: var(--code-fg); }
+.cm-s-default .cm-keyword, .cm-s-default .cm-def, .cm-s-default .cm-comando { font-weight: 600; }
+.cm-s-default .cm-number, .cm-s-default .cm-string { color: var(--code-fg); background: var(--bg); border-radius: 3px; }
+.cm-s-default .cm-error { color: var(--erro); }
+.cm-s-default .cm-c-movimento { color: var(--c-movimento); } .cm-s-default .cm-c-sensores { color: var(--c-sensores); }
+.cm-s-default .cm-c-esperar { color: var(--c-esperar); }     .cm-s-default .cm-c-decidir { color: var(--c-decidir); }
+.cm-s-default .cm-c-repetir { color: var(--c-repetir); }     .cm-s-default .cm-c-tela { color: var(--c-tela); }
+.cm-s-default .cm-c-contas { color: var(--c-contas); }       .cm-s-default .cm-c-variaveis { color: var(--c-variaveis); }
+.cm-s-default .cm-c-competicao { color: var(--c-competicao); }
+/* depois das cores dos comandos: "luz" dentro de um texto ou comentário não é um comando */
+.cm-s-default .cm-string.cm-comando { color: var(--code-fg); font-weight: 400; }
+.cm-s-default .cm-comment, .cm-s-default .cm-comment.cm-comando { color: var(--code-muted); font-weight: 400; }
+.linha-erro { background: rgba(226, 54, 58, 0.16); }
+.CodeMirror-gutter-wrapper .linha-erro-num, .linha-erro-num { background: #d42f36; color: #fff !important; }
+.linha-erro-num .CodeMirror-linenumber { color: #fff; }
 
 /* sugestões do autocompletar (o show-hint do CodeMirror põe a lista no body, embaixo do cursor) */
-.CodeMirror-hints { position: absolute; z-index: 30; margin: 0; padding: 3px; list-style: none; overflow-y: auto;
+.CodeMirror-hints { position: absolute; z-index: 30; margin: 0; padding: 4px; list-style: none; overflow-y: auto;
                     max-height: 15em; max-width: min(34em, calc(100vw - 16px)); box-sizing: border-box;
-                    background: #151b2e; border: 1px solid #2c3552; border-radius: var(--raio);
-                    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); font: 0.88rem/1.35 var(--body); color: var(--code-fg); }
-.CodeMirror-hint { display: flex; gap: 12px; align-items: baseline; padding: 3px 8px; border-radius: 4px;
+                    background: var(--panel); border: 1px solid var(--line); border-radius: var(--raio);
+                    box-shadow: 0 8px 24px rgba(10, 12, 18, 0.22); font: 0.92rem/1.4 var(--body); color: var(--fg); }
+.CodeMirror-hint { display: flex; gap: 14px; align-items: baseline; padding: 4px 8px; border-radius: 3px;
                    white-space: nowrap; cursor: pointer; }
 .CodeMirror-hint code { font-family: var(--mono); }
-.CodeMirror-hint span { color: var(--code-muted); overflow: hidden; text-overflow: ellipsis; margin-left: auto; }
-li.CodeMirror-hint-active { background: rgba(97, 135, 255, 0.3); }
-li.CodeMirror-hint-active span { color: var(--code-fg); }
-.cm-s-default .cm-keyword { color: #9fb4ff; }
-.cm-s-default .cm-def, .cm-s-default .cm-builtin { color: #fff; font-weight: 600; }
-.cm-s-default .cm-variable, .cm-s-default .cm-variable-2, .cm-s-default .cm-property { color: var(--code-fg); }
-.cm-s-default .cm-number, .cm-s-default .cm-string { color: #ffb4b6; }
-.cm-s-default .cm-comment { color: var(--code-muted); }
-.cm-s-default .cm-operator, .cm-s-default .cm-punctuation { color: #c6cde4; }
-.cm-s-default .cm-error { color: #ff8a8d; }
-.linha-erro { background: rgba(226, 54, 58, 0.28); }
-.CodeMirror-gutter-wrapper .linha-erro-num, .linha-erro-num { background: #e2363a; color: #fff !important; }
+.CodeMirror-hint span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; margin-left: auto; }
+li.CodeMirror-hint-active { background: rgba(60, 105, 255, 0.18); }
+li.CodeMirror-hint-active span { color: var(--fg); }
 
-/* ---- botões: retos, um só cheio (o que envia ao robô) ---- */
-.bt { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 14px; border-radius: var(--raio);
-      cursor: pointer; border: 1px solid var(--line); background: var(--panel); font-weight: 600; white-space: nowrap; }
-.bt:hover:not(:disabled) { border-color: var(--fg); }
-.bt.principal { background: var(--led-azul); border-color: var(--led-azul); color: #fff; }
-.bt.principal:hover:not(:disabled) { filter: brightness(1.1); border-color: var(--led-azul); }
-.bt.pequeno { padding: 4px 10px; font-size: 0.88rem; }
-.bt.seta { padding-inline: 8px; }
-/* Enviar e a setinha das outras opções de envio formam um botão dividido */
-.executar:has(.envio:not([hidden])) .menu-envio:not([hidden]) .bt.seta {
-  margin-left: -7px; border-radius: 0 var(--raio) var(--raio) 0; background: var(--led-azul); border-color: var(--led-azul);
-  color: #fff; border-left-color: rgba(255, 255, 255, 0.45); }
-.executar:has(.menu-envio:not([hidden])) .envio .bt.principal { border-radius: var(--raio) 0 0 var(--raio); }
-.bt:disabled { opacity: 0.5; cursor: progress; }
+/* ---- o lugar do robô ---- */
+.painel section { padding: 14px 18px 0; }
+.painel section:last-child { padding-bottom: 18px; }
+.painel h2 { font: 700 1.05rem var(--placa); margin: 0 0 6px; }
+.cena { border-bottom: 1px solid var(--line); }
+.cena svg { display: block; width: 100%; height: auto; max-height: 34vh; }
+.cena-piso { fill: var(--piso); }
+.cena-grade { fill: none; stroke: var(--grade); }
+.cena-fita { fill: none; stroke: var(--fita); stroke-width: 17; }
+.cena-robo { offset-path: path("M262 -40V58C262 100 236 112 196 112H122C78 112 62 138 62 172V240"); offset-distance: 58%;
+             animation: chegar 1.8s cubic-bezier(.3, .1, .2, 1) both; }
+@keyframes chegar { from { offset-distance: 0%; } to { offset-distance: 58%; } }
+.cena-robo .corpo { fill: #3c4560; } .cena-robo .roda { fill: #14161b; } .cena-robo .tela { fill: #c7d1cb; }
+.cena-robo .sensor { fill: #8791a8; }
+.cena-robo .luz { fill: #6d7690; transition: fill .2s; }
+.painel:has(.robo.ligado) .luz { fill: #a57dff; }
+.painel:has(.msg.ok) .luz { fill: #5f82ff; }
+.painel:has(.msg.erro) .luz { fill: #ff5a5f; }
 
-/* estado do robô e do Python */
-.robo, .python { font-size: 0.85rem; color: var(--muted); margin: 0 0 6px; display: flex; gap: 8px; align-items: baseline; }
-.robo::before, .python::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--line); flex: none;
-                                 transform: translateY(-1px); }
-.robo:empty { display: none; }
-.robo.ligado::before, .python.pronto::before { background: var(--ok); }
+.robo, .python { font-size: 0.92rem; margin: 0 0 6px; }
+.python { color: var(--muted); font-size: 0.86rem; }
+.python.pronto, .robo:empty { display: none; }          /* pronto é o normal: só aparece enquanto prepara ou se falhar */
+.robo.ligado { color: var(--ok); font-weight: 600; }
 .robo.fraca { color: var(--alerta); }
-.robo.fraca::before { background: var(--alerta); }
-.python.carregando::before { background: var(--alerta); animation: pisca 1s infinite alternate; }
-.python.falhou::before { background: var(--erro); }
-@keyframes pisca { to { opacity: 0.25; } }
-.sem-usb { margin: 4px 0 0; font-size: 0.86rem; color: var(--muted); }
-.conexao { padding-bottom: 6px; }
+.python.falhou { color: var(--erro); }
+.sem-usb, .dica-simular { margin: 0 0 6px; font-size: 0.92rem; color: var(--muted); }
+body.com-robo .dica-simular { display: none; }
+.comecar .item { display: block; width: 100%; padding: 8px 0; border: 0; border-top: 1px solid var(--line); background: transparent;
+                 text-align: left; font-size: 0.95rem; cursor: pointer; }
+.comecar .item:hover { color: var(--led-azul); text-decoration: underline; text-underline-offset: 3px; }
+/* sem mensagem nenhuma, a caixa não ocupa lugar (continua na página para o leitor de tela anunciar a próxima) */
+.painel .console:not(:has(.msg)) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); }
+.console-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fechar-mensagens { margin-bottom: 6px; }
 
 /* ---- mensagens ---- */
 .mensagens { display: grid; gap: 8px; font-size: 0.92rem; }
+.msg .miudo { font-size: 0.82rem; color: var(--muted); }
 .mensagens .vazio { color: var(--muted); margin: 0; font-size: 0.88rem; }
-.msg { border-left: 3px solid var(--line); padding: 6px 10px; border-radius: 0 var(--raio) var(--raio) 0; background: var(--bg);
+.msg { border-left: 3px solid var(--line); padding: 6px 10px; background: var(--panel);
        overflow-wrap: anywhere; }
 .msg > b:first-child { display: block; }
 .msg p { margin: 4px 0 0; }
@@ -226,8 +266,8 @@ li.CodeMirror-hint-active span { color: var(--code-fg); }
 .msg.aviso > b:first-child { color: var(--alerta); }
 .msg.erro { border-color: var(--erro); }
 .msg.erro > b:first-child { color: var(--erro); }
-.msg.erro pre { background: var(--code-bg); color: var(--code-fg); padding: 6px 10px; border-radius: 4px; }
-.msg.aviso pre { background: var(--panel); padding: 4px 8px; border-radius: 4px; }
+.msg.erro pre { background: var(--bg); padding: 6px 10px; border-radius: 3px; }
+.msg.aviso pre { background: var(--bg); padding: 6px 10px; border-radius: 4px; }
 .msg .bt { margin-top: 8px; }
 .msg.info > b:first-child { color: var(--led-azul); }
 .progresso { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 8px; }
@@ -235,22 +275,28 @@ li.CodeMirror-hint-active span { color: var(--code-fg); }
 .detalhes summary { cursor: pointer; color: var(--muted); font-size: 0.85rem; }
 .detalhes pre { font: 0.75rem/1.5 var(--mono); white-space: pre; overflow-x: auto; margin: 6px 0 0; }
 
-/* ---- ajuda ---- */
-.ajuda summary { cursor: pointer; font-weight: 600; }
-.ajuda h3 { font-size: 0.92rem; margin: 14px 0 4px; }
-.ajuda ol { padding-left: 1.3em; margin: 6px 0; font-size: 0.9rem; }
-.ajuda li { margin-bottom: 6px; }
-.ajuda p { font-size: 0.88rem; color: var(--muted); margin: 6px 0 0; }
-
-/* ---- simulador ---- */
-.sim { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; background: var(--bg); }
-.sim-barra { display: flex; align-items: center; gap: 14px; padding: 8px clamp(12px, 3vw, 28px); border-bottom: 1px solid var(--line);
-             flex-wrap: wrap; background: var(--panel); }
-.sim-titulo { font: 600 0.9rem var(--mono); color: var(--muted); }
-.sim iframe { flex: 1; width: 100%; border: 0; display: block; background: var(--bg); }
-
-/* ---- celular: Python dos blocos recolhido ---- */
-.ver-python { display: none !important; }
+/* ---- simulador: ao lado do código numa janela larga, por cima de tudo numa estreita ---- */
+.sim { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
+.sim-barra { display: flex; align-items: center; gap: 12px; padding: 7px 14px; border-bottom: 1px solid var(--line); background: var(--bg); }
+.sim-titulo { flex: 1; min-width: 0; font: 600 0.98rem var(--placa); color: var(--muted); overflow: hidden; text-overflow: ellipsis;
+              white-space: nowrap; }
+.sim iframe { flex: 1; width: 100%; min-height: 0; border: 0; display: block; background: var(--bg); }
+@media (min-width: 1100px) {
+  html.com-sim:not(.tela-cheia, .sim-amplo) .layout { grid-template-columns: minmax(0, 1fr) clamp(500px, 46vw, 980px);
+                                                      grid-template-rows: minmax(0, 1fr) auto; }
+  html.com-sim:not(.tela-cheia, .sim-amplo) .sim { position: static; grid-area: 1 / 2 / 3 / 3; border-left: 1px solid var(--line); }
+  /* o painel vira uma faixa embaixo do código, só com as mensagens; se for só "compilou", uma linha */
+  html.com-sim:not(.tela-cheia, .sim-amplo) .painel { grid-area: 2 / 1; max-height: 38vh; border-left: 0; border-top: 1px solid var(--line); }
+  html.com-sim:not(.tela-cheia, .sim-amplo) .painel > :not(.console) { display: none; }
+  html.com-sim:not(.tela-cheia, .sim-amplo) .painel:not(:has(.msg)) { display: none; }
+  html.com-sim .painel .console { padding-bottom: 14px; }
+  html.com-sim:not(.tela-cheia, .sim-amplo) .painel .console:not(:has(.msg:not(.compilou))) { padding: 0; }
+  html.com-sim:not(.tela-cheia, .sim-amplo) .painel .console:not(:has(.msg:not(.compilou))) .console-topo { display: none; }
+  html.com-sim:not(.tela-cheia, .sim-amplo) .msg.compilou { display: flex; align-items: baseline; gap: 12px; padding: 6px 13px; }
+  html.com-sim:not(.tela-cheia, .sim-amplo) .msg.compilou > b { flex: none; }
+  html.com-sim:not(.tela-cheia, .sim-amplo) .msg.compilou .miudo { margin: 0; min-width: 0; white-space: nowrap; overflow: hidden;
+                                                                   text-overflow: ellipsis; }
+}
 
 /* ---- teclado de programação (celular e tablet): fica logo acima do teclado do aparelho ---- */
 .teclado { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; display: grid; gap: 6px; background: var(--panel);
@@ -268,76 +314,81 @@ body.com-teclado { padding-bottom: 104px; }          /* o fim do código não fi
 
 /* ---- toque: botões e campos maiores para o dedo ---- */
 @media (pointer: coarse) {
-  .bt, .bt.pequeno { padding: 8px 14px; font-size: 0.92rem; }
-  .bt.seta { padding-inline: 10px; }
+  .bt, .bt.pequeno { padding: 9px 14px; }
+  .bt.seta { padding-inline: 12px; }
   .aba { padding: 8px 18px; }
-  .campo input, .campo select { padding: 7px 10px; }
-  .menu .item { padding-block: 11px; }
-  .ajuda summary { padding: 4px 0; }
+  .campo input { padding-block: 8px; }
+  .menu .item, .comecar .item { padding-block: 11px; }
 }
 
-/* ---- tela estreita: uma coluna; Simular e Enviar na primeira linha da barra ---- */
+/* ---- janela média: o nome encolhe para a barra caber numa linha ---- */
+@media (max-width: 1250px) {
+  .barra { gap: 8px 10px; padding-inline: 12px; }
+  .campo input { width: 14ch; }
+}
+
+/* ---- tela estreita: uma coluna, a página rola ---- */
 @media (max-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
-  .painel { position: static; max-height: none; overflow: visible; }
-  .area-codigo textarea, .area-codigo .CodeMirror { height: clamp(300px, 58vh, 700px); }
+  .painel { border-left: 0; border-top: 1px solid var(--line); }
+  .area-codigo textarea, .area-codigo .CodeMirror { height: clamp(300px, 60dvh, 760px); }
+  .area-blocos { grid-template: auto auto auto / minmax(0, 1fr); }
+  .blockly { height: clamp(340px, 64dvh, 760px); }
+  .espelho-codigo { order: 1; width: auto; border-left: 0; border-top: 1px solid var(--line); }
+  .espelho-codigo .CodeMirror, .espelho-codigo textarea { height: 34dvh; }
 }
 @media (max-width: 600px) {
-  .topo { padding-block: 8px; }
-  .links { gap: 4px 14px; }
   .so-largo { display: none; }
-  .layout { padding-inline: 10px; gap: 10px; }
-  .cartao { padding: 10px; }
-  .executar { order: -1; flex: 1 0 100%; margin-left: 0; }
-  .executar > #btSimular, .executar > .envio:not([hidden]) { flex: 1 1 0; display: flex; }
+  .barra { padding: 8px 10px; gap: 8px; }
+  .marca { font-size: 1rem; }
+  .ferramentas { order: 1; margin-left: auto; gap: 0; }
+  .ferramentas .bt { padding-inline: 8px; }
+  .abas { order: 2; }
+  .campo { order: 3; flex: 1; }
+  .campo input { flex: 1; width: 6ch; }
+  .executar { order: 4; flex: 1 0 100%; margin-left: 0; }
+  .executar > #btSimular, .executar > .envio:not([hidden]) { flex: 1 1 0; display: flex; justify-content: center; }
   .executar .envio .bt { flex: 1; }
-  .executar .bt { padding-block: 9px; font-size: 0.98rem; }
-  .campo.nome input { width: 11ch; }
-  .menu { left: 0; right: auto; }
+  .menu-arquivo, .menu-exibir, .menu-ajuda { position: static; }          /* o menu se alinha pela tela, não pelo botão */
+  .barra .ferramentas .menu { top: 52px; left: 10px; right: 10px; width: auto; max-width: none; }
+  .blockly .blocklyToolboxCategoryLabel { font-size: 0.84rem; }
+  .blockly .blocklyToolboxCategory { padding: 4px 6px 4px 0; border-left-width: 7px !important; }
   /* dvh: a altura que sobra com o teclado aberto e a barra do navegador */
-  .area-codigo textarea, .area-codigo .CodeMirror { height: clamp(260px, 56dvh, 640px); }
-  .blockly { height: clamp(320px, 62dvh, 680px); }
-  .ver-python { display: inline-flex !important; }
-  .espelho-codigo { display: none; }
-  .espelho.aberto .espelho-codigo { display: block; }
+  .area-codigo textarea, .area-codigo .CodeMirror { height: clamp(260px, 58dvh, 640px); }
+  .espelho-barra, .rodape-editor { padding-inline: 10px; }
+  .espelho-barra .bt { padding: 8px 9px; font-size: 0.84rem; }
+  .cena svg { max-height: 26vh; }
 }
 
-/* ---- tela cheia: o editor (Python ou Blocos) ocupa a janela; as mensagens aparecem por cima, num canto, só quando
-   há alguma (o simulador, z-index 10, continua por cima de tudo) ---- */
-.console-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.console-topo h2 { margin-bottom: 8px; }
-.fechar-mensagens { display: none; margin-bottom: 8px; }
-html.tela-cheia .topo { display: none; }
-html.tela-cheia .layout { display: block; padding: 8px; }
-html.tela-cheia .editor { height: calc(100dvh - 16px); grid-template-rows: auto minmax(0, 1fr); }
-html.tela-cheia body.com-teclado .editor { height: calc(100dvh - 16px - 104px); }
-html.tela-cheia .rodape-editor { display: none; }
-html.tela-cheia .area-codigo { min-height: 0; }
+/* ---- tela cheia: o editor (Python ou Blocos) ocupa a janela, com a barra; as mensagens aparecem por cima, num canto, só
+   quando há alguma (o simulador, z-index 10, continua por cima de tudo) ---- */
+html.tela-cheia .marca, html.tela-cheia .menu-ajuda, html.tela-cheia .rodape-editor { display: none; }
+html.tela-cheia body { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; overflow: hidden; }
+html.tela-cheia .layout { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-height: 0; }
 html.tela-cheia .area-codigo textarea, html.tela-cheia .area-codigo .CodeMirror { height: 100%; }
-html.tela-cheia .area-blocos { height: auto; min-height: 0; }
-html.tela-cheia .painel { position: fixed; top: auto; right: 16px; bottom: 16px; z-index: 8; width: min(440px, calc(100vw - 32px));
-                          max-height: 45dvh; box-shadow: 0 8px 28px rgba(13, 18, 34, 0.28); border-radius: 8px; }
+html.tela-cheia .blockly { height: auto; }
+html.tela-cheia .painel { position: fixed; right: 16px; bottom: 16px; z-index: 8; width: min(440px, calc(100vw - 32px)); max-height: 45dvh;
+                          overflow: auto; border: 1px solid var(--line); border-radius: var(--raio);
+                          box-shadow: 0 8px 28px rgba(10, 12, 18, 0.28); }
 html.tela-cheia .painel > :not(.console) { display: none; }
+html.tela-cheia .painel .console { padding-bottom: 14px; }
 html.tela-cheia .painel:not(:has(.msg)) { display: none; }
-html.tela-cheia .fechar-mensagens { display: inline-flex; }
-@media (max-width: 1100px) {
-  html.tela-cheia .area-blocos { grid-template-rows: minmax(0, 1fr) auto; }
-  html.tela-cheia .blockly { height: auto; }
-  html.tela-cheia .espelho-codigo { flex: none; height: 26dvh; }
-}
-@media (max-width: 600px) {
-  html.tela-cheia .layout { padding: 4px; }
-  html.tela-cheia .editor { height: calc(100dvh - 8px); }
-  html.tela-cheia body.com-teclado .editor { height: calc(100dvh - 8px - 104px); }
-  html.tela-cheia .painel { right: 8px; bottom: 8px; width: calc(100vw - 16px); }
-}
+@media (max-width: 900px) { html.tela-cheia .area-blocos { grid-template-rows: minmax(0, 1fr) auto auto; } }
+
+@media (prefers-reduced-motion: reduce) { .cena-robo { animation: none; } }
+
+/* ---- ajuda ---- */
+.ajuda h3 { font: 700 1rem var(--placa); margin: 18px 0 4px; }
+.ajuda ol { padding-left: 1.3em; margin: 6px 0; }
+.ajuda li { margin-bottom: 6px; }
+.ajuda p { margin: 6px 0 0; }
 
 /* ---- versões do programa (versoes.js) ---- */
 .versoes { width: min(680px, calc(100vw - 32px)); max-height: min(85vh, 760px); border: 1px solid var(--line);
            border-radius: 8px; background: var(--panel); color: var(--fg); padding: 16px 18px; }
 .versoes::backdrop { background: rgba(5, 8, 16, 0.55); }
 .versoes-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.versoes h2 { margin: 0; font-size: 1.1rem; }
+.versoes h2 { margin: 0; font: 700 1.25rem var(--placa); }
 .versoes-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 10px 0 0; }
 .versoes-acoes .nota { margin: 0; }
 .lista-versoes { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
@@ -347,6 +398,6 @@ html.tela-cheia .fechar-mensagens { display: inline-flex; }
 .v-motivo { color: var(--muted); font-size: 0.85rem; }
 .v-info { color: var(--muted); font-size: 0.82rem; overflow-wrap: anywhere; }
 .lista-versoes summary { cursor: pointer; color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
-.lista-versoes pre { background: var(--code-bg); color: var(--code-fg); font: 0.8rem/1.5 var(--mono); padding: 8px 10px;
+.lista-versoes pre { background: var(--panel); border: 1px solid var(--line); font: 0.8rem/1.5 var(--mono); padding: 8px 10px;
                      border-radius: 4px; max-height: 260px; overflow: auto; margin: 6px 0 0; white-space: pre; }
 .lista-versoes .bt { margin-top: 8px; }
