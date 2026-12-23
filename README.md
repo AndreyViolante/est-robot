@@ -30,10 +30,10 @@ navegador, e **Arquivo → Copiar link do programa** gera um link com o programa
 programa no simulador, nos blocos se ele foi feito em blocos e no desafio que estava aberto; nada fica guardado
 em servidor). **Arquivo → Versões do programa** mostra as versões do programa
 guardadas no navegador (a cada simulação ou envio, no Ctrl+S, antes de abrir outro programa e a cada 5
-minutos enquanto o aluno escreve; ficam as últimas 30) e deixa voltar para qualquer uma. **Arquivo → Salvar o
-progresso** baixa um `.json` com o programa, os blocos, as versões e o progresso do simulador (desafios, Minha
-pista, Minha arena OBR); **Carregar o progresso** continua dele em outro computador. O simulador tem os mesmos
-botões no menu **Opções**. O menu **Exibir** tem a **Tela cheia** (o Python ou os blocos ocupam a tela) e o
+minutos enquanto o aluno escreve; ficam as últimas 30) e deixa voltar para qualquer uma. **Arquivo → Levar tudo
+para outro computador** baixa um `.json` com o programa, os blocos, as versões e o progresso do simulador (desafios, Minha
+pista, Minha arena OBR); **Trazer tudo de outro computador** continua dele lá. O simulador aberto sozinho tem os
+mesmos botões no menu **Opções**. O menu **Exibir** tem a **Tela cheia** (o Python ou os blocos ocupam a tela) e o
 **Modo projetor** (tudo maior, para a turma ver de longe).
 
 **No celular e no tablet Android** (Chrome), a mesma página:
@@ -209,14 +209,14 @@ python simular.py meu_programa.py
 ```
 
 O simulador também tem pistas de prova: cruzamentos com quadrado verde (na cor o verde dá 3; na luz
-refletida fica perto do preto) e um seguidor com uma caixa em cima da linha. A caixa "Sensores com
-ruído" faz a luz variar como num sensor de verdade. Em "Minha pista" dá para desenhar a sua pista com
+refletida fica perto do preto) e um seguidor com uma caixa em cima da linha. A caixa "Sensores imperfeitos, como no
+robô real" faz a luz variar como num sensor de verdade. Em "Minha pista" dá para desenhar a sua pista com
 linhas, quadrados verdes e caixas (fica guardada no navegador). O botão "Próxima linha" executa o
 programa linha por linha, e clicar no número de uma linha põe um ponto de parada. A trilha de desafios
 traz 15 desafios, do "andar 30 cm" ao "percurso completo da OBR" (cruzamentos, verde, obstáculo, volta
 rápida, faixa vermelha de chegada e beco sem saída no caminho), com verificação automática; cada um
 cumprido destrava o próximo. O 14 e o 15, com giroscópio, abrem depois do 2: o robô deles derrapa nas
-viradas e, no 15, o giroscópio desvia 2° por segundo (com "Sensores com ruído", todo giroscópio desvia um
+viradas e, no 15, o giroscópio desvia 2° por segundo (com "Sensores imperfeitos, como no robô real", todo giroscópio desvia um
 pouco). Depois do 13 vem o **Desafio surpresa**, como o da OBR: uma arena sorteada e
 uma tarefa a mais sorteada junto (dois bips no gap, parar 2 s no gap, luz vermelha no desvio, luz roxa ou
 parar 3 s no verde, três bips no beco, FIM na tela ou três notas na chegada), conferida automaticamente; o

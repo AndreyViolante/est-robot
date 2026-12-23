@@ -89,20 +89,24 @@ primeiros vão de andar e virar até seguir linha com falha; do 7 ao 9, cruzamen
 10 ao 13, os mais difíceis: volta rápida no oval (pede um seguidor proporcional), chegada na faixa
 vermelha, beco sem saída e o percurso completo da OBR. O 14 e o 15 são com giroscópio e abrem logo depois do
 2: um quadrado e um triângulo com um robô que derrapa nas viradas, e no 15 o giroscópio desvia sozinho (zere
-antes de cada virada). Todos têm solução conferida no simulador. O progresso fica no navegador; no menu
-**Opções**, em Professor, dá para liberar todos os desafios ou zerar. Quem cumpre o 13 ganha o
+antes de cada virada). Todos têm solução conferida no simulador. O progresso fica no navegador; para
+liberar todos os desafios ou zerar, ponha `?professor` no fim do endereço
+([simulador](https://andreyviolante.github.io/est-robot/simulador/?professor),
+[programar](https://andreyviolante.github.io/est-robot/programar/?professor)): o menu **Opções** do simulador ganha a
+parte Professor, que o aluno não vê. Vale para o navegador em que você abrir. Quem cumpre o 13 ganha o
 **Desafio surpresa**: uma arena sorteada e uma tarefa a mais para mudar no programa (bips no gap, luz vermelha
 no desvio, parar no verde, FIM na tela na chegada...), como o desafio surpresa da OBR. Combine um número de
-arena com a turma ("Arena nº") e todos tentam a mesma tarefa. Em **Opções → Salvar o progresso em arquivo**, o
-aluno guarda os desafios cumpridos e as pistas que montou, para continuar em outro computador. Para mostrar por que
-confirmar a leitura importa, ligue **Opções → Sensores com ruído** e rode um programa que decide com uma leitura
+arena com a turma ("Arena nº") e todos tentam a mesma tarefa. Em **Levar tudo para outro computador** (no menu **Arquivo** da
+página de programar, ou em **Opções** no simulador aberto sozinho), o aluno guarda os desafios cumpridos e as pistas que montou, para continuar em outro computador. Para mostrar por que
+confirmar a leitura importa, ligue **Opções → Sensores imperfeitos, como no robô real** e rode um programa que decide com uma leitura
 só. Para depurar, use "Próxima linha" ou um ponto de parada: o robô congela e os sensores e as
 variáveis ficam à mostra. Com "Minha pista" você monta a pista da sua escola; ela fica no navegador onde
-foi desenhada, e vai para outro computador pelo mesmo Salvar o progresso.
+foi desenhada, e vai para outro computador pelo mesmo Levar tudo para outro computador.
 
 **Como o simulador é organizado:** em cima, uma barra só: Executar, Reiniciar, a velocidade, a **Pista** (as de
-treino, as arenas da OBR e as feitas por você), os **Desafios** e o menu **Opções** (som, sensores com ruído, modo
-projetor, seguir o robô, mostrar o caminho, gravar vídeo, progresso e Professor). Logo embaixo da pista ficam a tela, a
+treino, as arenas da OBR e as feitas por você), os **Desafios** e o menu **Opções** (som, sensores imperfeitos,
+seguir o robô, mostrar o caminho e gravar vídeo; aberto sozinho, também modo projetor e levar tudo para outro
+computador). Logo embaixo da pista ficam a tela, a
 luz e os motores do robô, o que ele está fazendo e **Próxima linha**. As ferramentas de desenhar a pista ou montar a
 arena aparecem só quando servem. **Gravar vídeo da pista** grava até 3 minutos e baixa um vídeo (mp4 no Chrome e no
 Edge) para o aluno mandar pelo WhatsApp ou para mostrar na aula. **Esconder** tira a coluna da direita e deixa a pista
@@ -128,7 +132,7 @@ roda no Chrome ou no Edge, inclusive em Chromebook: o aluno escreve em Python ou
   direita. Os erros e o resultado do envio aparecem num canto, por cima, e somem no **Fechar**. Fica guardada naquele
   navegador; para sair, o mesmo botão ou Esc.
 - **Exibir → Modo projetor**: letras, blocos e simulador maiores, para a turma ver de longe. Dá para usar junto
-  com a tela cheia. No simulador, fica em **Opções**.
+  com a tela cheia. No simulador aberto sozinho, fica em **Opções**.
 
 ---
 

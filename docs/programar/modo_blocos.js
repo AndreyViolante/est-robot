@@ -632,26 +632,29 @@ const CAIXA = {
        inputs: {VALOR: {block: {type: 'robo_conta', fields: {OP: '+'}, inputs: {A: {block: {type: 'robo_ler'}}, B: n(1)}}}}},
       {kind: 'block', type: 'robo_ler'},
     ]},
-    {kind: 'category', name: 'Competição', colour: CORES.competicao, contents: [
-      {kind: 'block', type: 'robo_calibrar', fields: {P1: '1', P2: '2'}},
-      {kind: 'block', type: 'logic_compare', fields: {OP: 'LT'},
-       inputs: {A: {block: {type: 'robo_luz_refletida'}}, B: {block: {type: 'robo_limite_medido'}}}},
-      {kind: 'block', type: 'robo_media', inputs: {LEITURA: {block: {type: 'robo_luz_refletida'}}}},
-      {kind: 'block', type: 'robo_confirmado',
-       inputs: {COND: {block: {type: 'logic_compare', fields: {OP: 'EQ'},
-         inputs: {A: {block: {type: 'robo_cor_vista'}}, B: {block: {type: 'robo_cor', fields: {COR: 'VERDE'}}}}}}}},
-      {kind: 'block', type: 'robo_ajustando'},
-      {kind: 'block', type: 'robo_ler', fields: {NOME: 'kp'}},
-      {kind: 'block', type: 'robo_painel',
-       inputs: {V1: {block: {type: 'robo_conta', fields: {OP: '-'},
-         inputs: {A: {block: {type: 'robo_luz_refletida'}}, B: {block: {type: 'robo_luz_refletida', fields: {PORTA: '2'}}}}}}}},
-    ]},
     {kind: 'category', name: 'Variáveis do Python', colour: CORES.python, custom: 'VARIABLE'},
     // uma parte do programa com nome (e parâmetros), para chamar em vários lugares: o def do Python
     {kind: 'category', name: 'Meus blocos', colour: CORES.funcoes, custom: 'PROCEDURE'},
-    {kind: 'category', name: 'Linha em Python', colour: CORES.python, contents: [
-      {kind: 'block', type: 'robo_python'},
-      {kind: 'block', type: 'robo_python_valor'},
+    // quem está começando não usa: fica recolhido
+    {kind: 'category', name: 'Mais comandos', colour: CORES.python, contents: [
+      {kind: 'category', name: 'Competição', colour: CORES.competicao, contents: [
+        {kind: 'block', type: 'robo_calibrar', fields: {P1: '1', P2: '2'}},
+        {kind: 'block', type: 'logic_compare', fields: {OP: 'LT'},
+         inputs: {A: {block: {type: 'robo_luz_refletida'}}, B: {block: {type: 'robo_limite_medido'}}}},
+        {kind: 'block', type: 'robo_media', inputs: {LEITURA: {block: {type: 'robo_luz_refletida'}}}},
+        {kind: 'block', type: 'robo_confirmado',
+         inputs: {COND: {block: {type: 'logic_compare', fields: {OP: 'EQ'},
+           inputs: {A: {block: {type: 'robo_cor_vista'}}, B: {block: {type: 'robo_cor', fields: {COR: 'VERDE'}}}}}}}},
+        {kind: 'block', type: 'robo_ajustando'},
+        {kind: 'block', type: 'robo_ler', fields: {NOME: 'kp'}},
+        {kind: 'block', type: 'robo_painel',
+         inputs: {V1: {block: {type: 'robo_conta', fields: {OP: '-'},
+           inputs: {A: {block: {type: 'robo_luz_refletida'}}, B: {block: {type: 'robo_luz_refletida', fields: {PORTA: '2'}}}}}}}},
+      ]},
+      {kind: 'category', name: 'Linha em Python', colour: CORES.python, contents: [
+        {kind: 'block', type: 'robo_python'},
+        {kind: 'block', type: 'robo_python_valor'},
+      ]},
     ]},
   ],
 };

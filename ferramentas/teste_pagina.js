@@ -401,10 +401,17 @@ async function main() {
             && trilha.abertos.join() === 'andar30,quadrado' && trilha.total === 16
             && !naPista.cartao && naPista.pista === 'oval' && naPista.desafio === '', JSON.stringify({grupos, trilha, noDesafio1, naPista}));
     await pagina.click('#btOpcoes');
-    const opcoes = await pagina.isVisible('#btZerar') && await pagina.isVisible('#somLigado');
+    const opcoes = await pagina.isVisible('#btSalvarProgresso') && await pagina.isVisible('#somLigado');
+    const semProfessor = !await pagina.isVisible('#btZerar') && !await pagina.isVisible('#btLiberar');
     await pagina.keyboard.press('Escape');
-    confere('menu Opções do simulador abre (som, ruído, projetor, progresso, professor) e fecha no Esc',
-            opcoes && !(await pagina.isVisible('#btZerar')));
+    confere('menu Opções do simulador abre, sem as opções do professor, e fecha no Esc',
+            opcoes && semProfessor && !(await pagina.isVisible('#somLigado')));
+    await pagina.goto(new URL('?professor', pagina.url().split(/[?#]/)[0]).href);
+    await pagina.click('#btOpcoes');
+    const liberar = await pagina.isVisible('#btLiberar') && await pagina.isVisible('#btZerar');
+    await pagina.click('#btLiberar');
+    const livres = await pagina.evaluate(() => [...document.querySelectorAll('#desafio option')].filter(o => o.value && !o.disabled).length);
+    confere('com ?professor no endereço, o menu libera todos os desafios', liberar && livres >= 15, JSON.stringify({liberar, livres}));
 
     await celular(navegador, base, erros);
     await roboNoUsb(navegador, base, erros);

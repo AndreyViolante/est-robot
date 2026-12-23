@@ -26,6 +26,10 @@ const $ = id => document.getElementById(id);
 // dentro da página de programar (que deixa o programa em window.ESTPROGRAMA), a barra dela já diz o programa
 try { if (window.parent !== window && window.parent.ESTPROGRAMA) document.documentElement.classList.add('embutido'); }
 catch (e) { /* outra origem: página sozinha */ }
+/* As opções do professor (liberar e zerar os desafios) só aparecem com ?professor no endereço, daqui ou da página de
+   programar: no menu de todo mundo, o aluno liberava tudo ou apagava o próprio progresso sem querer. */
+const enderecoDaPagina = document.documentElement.classList.contains('embutido') ? window.parent.location : window.location;
+document.documentElement.classList.toggle('professor', new URLSearchParams(enderecoDaPagina.search).has('professor'));
 const copia = o => JSON.parse(JSON.stringify(o));
 const num = (v, casas = 1) => v.toLocaleString('pt-BR', {minimumFractionDigits: casas, maximumFractionDigits: casas});
 
@@ -2170,10 +2174,15 @@ function verificarDesafio() {
   atualizarTudo();
 }
 
+// só aparece se o robô ou a caixa foi arrastado nesta pista
+function mostrarVoltarLugar() {
+  $('btLargada').hidden = !!desafio || !!pista.obr || !(salvo.largadas[pista.id] || salvo.caixas[pista.id]);
+}
+
 function mostrarDesafio() {
   $('cartaoDesafio').hidden = !desafio;
   $('pista').disabled = !!desafio;
-  $('btLargada').hidden = !!desafio || !!pista.obr;
+  mostrarVoltarLugar();
   $('desafioStatus').hidden = !desafio;
   if (!desafio) return;
   $('surpresaOpcoes').hidden = !desafio.surpresa;
@@ -2583,6 +2592,7 @@ if (!tipoDeVideo()) $('btGravar').hidden = true;           // navegador sem grav
 function abrirOpcoes(abrir) {
   $('menuOpcoes').classList.toggle('aberto', abrir);
   $('btOpcoes').setAttribute('aria-expanded', String(abrir));
+  mostrarVoltarLugar();
   $('btOpcoes').textContent = `Opções ${abrir ? '▴' : '▾'}`;
   if (abrir) $('menuOpcoes').querySelector('input, button').focus();
 }
@@ -2673,7 +2683,6 @@ $('fonte').addEventListener('keydown', ev => {
 });
 $('btReiniciar').addEventListener('click', reiniciar);
 $('velocidade').addEventListener('change', ev => { velocidade = parseFloat(ev.target.value) || 1; salvo.velocidade = velocidade; salvar(); });
-$('btLimparRastro').addEventListener('click', () => { robo.rastro = [[robo.x, robo.y]]; });
 $('rastro').addEventListener('change', ev => { salvo.rastro = ev.target.checked; salvar(); });
 $('somLigado').addEventListener('change', ev => { salvo.som = ev.target.checked; salvar(); if (!ev.target.checked) silenciar(); });
 $('btLargada').addEventListener('click', () => {

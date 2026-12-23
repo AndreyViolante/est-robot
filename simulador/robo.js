@@ -31,7 +31,7 @@ const TAU_DESLIZA = 0.12;     // s: sem freio, a roda perde velocidade aos pouco
 const RAIO_MANCHA = 0.5;      // cm: raio da área do chão que o sensor de cor enxerga
 const ULTRASSOM_MAX = 255;    // cm: leitura quando não há nada na frente
 const CONE_ULTRASSOM = [-10, -5, 0, 5, 10];     // graus
-const RUIDO = 6;              // "Sensores com ruído": a luz refletida varia até 6 pontos para cima ou para baixo
+const RUIDO = 6;              // "Sensores imperfeitos": a luz refletida varia até 6 pontos para cima ou para baixo
 const DERIVA_RUIDO = 0.3;     // com ruído, o giroscópio também desvia 0,3 grau/s e a leitura varia 1 grau
 
 // pontos da mancha do sensor de cor (centro, 6 a meio raio, 12 na borda): pesa mais o centro, como o sensor real

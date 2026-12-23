@@ -24,12 +24,9 @@
       <button id="btExecutar" class="bt principal" type="button" disabled>Executar</button>
       <button id="btReiniciar" class="bt" type="button" title="Volta o robô para a largada (tecla R)">Reiniciar</button>
       <select id="velocidade" class="velocidade" aria-label="Velocidade da simulação" title="Velocidade da simulação">
-        <option value="0.25">¼×</option>
-        <option value="0.5">½×</option>
         <option value="1" selected>1×</option>
         <option value="2">2×</option>
         <option value="4">4×</option>
-        <option value="10">10×</option>
       </select>
       <div class="onde-linha">
         <label class="campo onde">Pista <select id="onde"></select></label>
@@ -44,26 +41,26 @@
           <button id="btOpcoes" class="bt" type="button" aria-expanded="false" aria-controls="menuOpcoes">Opções ▾</button>
           <span class="menu" id="menuOpcoes">
             <label class="item marcar"><input type="checkbox" id="somLigado" checked> Som</label>
-            <label class="item marcar" title="A luz refletida varia alguns pontos a cada leitura e o giroscópio desvia um pouco, como num robô de verdade"><input type="checkbox" id="ruido"> Sensores com ruído</label>
-            <button id="btProjetor" class="item" type="button" aria-pressed="false"
+            <label class="item marcar" title="A luz refletida varia alguns pontos a cada leitura e o giroscópio desvia um pouco, como num robô de verdade"><input type="checkbox" id="ruido"> Sensores imperfeitos, como no robô real</label>
+            <button id="btProjetor" class="item so-sozinho" type="button" aria-pressed="false"
                     title="Letras e controles maiores, para a aula no projetor (fica guardado neste navegador)">Modo projetor</button>
             <span class="separador" role="separator"></span>
             <span class="grupo">Pista</span>
             <label class="item marcar" title="A pista acompanha o robô, mais de perto"><input type="checkbox" id="lupa"> Seguir o robô de perto</label>
             <label class="item marcar" title="Desenha o caminho que o robô fez"><input type="checkbox" id="rastro" checked> Mostrar o caminho do robô</label>
-            <button id="btLimparRastro" class="item" type="button">Apagar o caminho desenhado</button>
-            <button id="btLargada" class="item" type="button" title="Desfaz o que foi arrastado: o robô (e a caixa) voltam para onde a pista começa">Voltar o robô ao lugar da pista</button>
+            <button id="btLargada" class="item" type="button" title="Desfaz o que foi arrastado: o robô (e a caixa) voltam para onde a pista começa" hidden>Desfazer a mudança de lugar do robô</button>
             <button id="btGravar" class="item" type="button"
                     title="Grava a pista num vídeo, até 3 minutos">Gravar vídeo da pista</button>
-            <span class="separador" role="separator"></span>
-            <button id="btSalvarProgresso" class="item" type="button"
-                    title="Baixa um arquivo com os desafios cumpridos, a Minha pista, a Minha arena OBR e as medidas do robô">Salvar o progresso em arquivo</button>
-            <button id="btCarregarProgresso" class="item" type="button"
-                    title="Abre o arquivo do Salvar o progresso, neste ou em outro computador">Carregar o progresso de arquivo</button>
-            <span class="separador" role="separator"></span>
-            <span class="grupo">Professor</span>
-            <button id="btLiberar" class="item" type="button" title="Todos os desafios ficam abertos neste navegador">Liberar todos os desafios</button>
-            <button id="btZerar" class="item" type="button">Zerar o progresso dos desafios</button>
+            <span class="separador so-sozinho" role="separator"></span>
+            <button id="btSalvarProgresso" class="item so-sozinho" type="button"
+                    title="Baixa um arquivo com os desafios cumpridos, a Minha pista, a Minha arena OBR e as medidas do robô">Levar tudo para outro computador…</button>
+            <button id="btCarregarProgresso" class="item so-sozinho" type="button"
+                    title="Abre o arquivo que o &quot;Levar tudo&quot; baixou">Trazer tudo de outro computador…</button>
+            <!-- só com ?professor no endereço (guia do professor) -->
+            <span class="separador so-professor" role="separator"></span>
+            <span class="grupo so-professor">Professor</span>
+            <button id="btLiberar" class="item so-professor" type="button" title="Todos os desafios ficam abertos neste navegador">Liberar todos os desafios</button>
+            <button id="btZerar" class="item so-professor" type="button">Zerar o progresso dos desafios</button>
           </span>
         </span>
       </span>
@@ -238,7 +235,7 @@
       </div>
 
       <div class="aba-painel" role="tabpanel" id="painelSensores" aria-labelledby="abaSensores" hidden>
-        <h2>Agora <span class="etiqueta" id="etiquetaRuido" hidden>com ruído</span></h2>
+        <h2>Agora <span class="etiqueta" id="etiquetaRuido" hidden>imperfeitos</span></h2>
         <table class="tabela" id="sensores"></table>
         <div class="grafico-bloco" id="cartaoGrafico">
           <div class="grafico-topo">

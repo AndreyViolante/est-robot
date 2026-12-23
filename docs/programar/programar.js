@@ -1002,8 +1002,8 @@ $('btSalvarProgresso').addEventListener('click', () => {
     return;
   }
   const partes = EST.Progresso.baixar();
-  mensagem('ok', 'Progresso salvo', `<p>${escapar(EST.Progresso.juntarComVirgulas(partes))}. Para continuar em outro `
-           + 'computador, abra a página lá e use Arquivo, Carregar o progresso.</p>');
+  mensagem('ok', 'Arquivo baixado', `<p>Tem ${escapar(EST.Progresso.juntarComVirgulas(partes))}. Para continuar em outro `
+           + 'computador, leve o arquivo, abra a página lá e use Arquivo, Trazer tudo de outro computador.</p>');
 });
 $('btCarregarProgresso').addEventListener('click', () => EST.Progresso.escolherECarregar(
   texto => mensagem('erro', 'Não carreguei', `<p>${escapar(texto)}</p>`)));
@@ -1567,10 +1567,12 @@ const CATEGORIAS = [
   ['Tela e som', 'tela', 'mostrar luz apagar_luz bip tocar melodia circulo reta retangulo'],
   ['Contas', 'contas', 'aleatorio arredondar abs min max'],
   ['Variáveis', 'variaveis', 'guardar ler'],
+  ['Meus blocos', 'outros', 'def'],
+  // daqui para baixo, só depois do "Mais comandos": quem está começando não usa
   ['Competição', 'competicao', 'calibrar_na_largada limite_medido media confirmado ajustando painel'],
   ['Bluetooth', 'outros', 'ligar_bluetooth enviar_mensagem mensagem_recebida desligar_bluetooth'],
-  ['Meus blocos', 'outros', 'def'],
 ];
+const AVANCADAS = ['Competição', 'Bluetooth'];
 // os que devolvem um valor: entram dentro de outro comando
 const VALORES = new Set(('luz_refletida cor_vista distancia tocado botao_apertado limite giroscopio velocidade_do_giro cronometro ' +
   'graus_do_motor rotacoes_do_motor potencia_do_motor aleatorio arredondar abs min max ler limite_medido media confirmado ' +
@@ -1602,9 +1604,20 @@ if (editor.inserirComando && globalThis.ESTComandos) {
     b.style.setProperty('--cor', `var(--c-${cor})`);
     b.setAttribute('aria-expanded', 'false');
     b.setAttribute('aria-controls', 'gaveta');
+    b.hidden = AVANCADAS.includes(nome);
     b.addEventListener('click', () => abrirGaveta(b));
     return b;
   }));
+  const mais = Object.assign(document.createElement('button'), {type: 'button', className: 'mais', textContent: 'Mais comandos'});
+  mais.setAttribute('aria-pressed', 'false');
+  mais.addEventListener('click', () => {
+    abrirGaveta(null);
+    const abrir = mais.getAttribute('aria-pressed') !== 'true';
+    mais.setAttribute('aria-pressed', String(abrir));
+    mais.textContent = abrir ? 'Menos comandos' : 'Mais comandos';
+    for (const b of $('categorias').querySelectorAll('[data-i]')) if (AVANCADAS.includes(b.textContent)) b.hidden = !abrir;
+  });
+  $('categorias').append(mais);
   document.addEventListener('pointerdown', e => { if (!$('gaveta').hidden && !e.target.closest('#gaveta, #categorias')) abrirGaveta(null); });
   window.addEventListener('blur', () => abrirGaveta(null));          // clicou no simulador, que é outro documento
   document.addEventListener('keydown', e => {

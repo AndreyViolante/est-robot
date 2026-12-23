@@ -35,7 +35,7 @@ function ler(conteudo) {
   let p;
   try { p = JSON.parse(conteudo.replace(/^﻿/, '')); } catch (e) { p = null; }
   if (!objeto(p) || p.formato !== FORMATO || !objeto(p.dados)) {
-    throw new Error('esse arquivo não é um progresso do EST-LAB (é o .json do "Salvar progresso")');
+    throw new Error('esse arquivo não é um progresso do EST-LAB (é o .json do "Levar tudo para outro computador")');
   }
   if (!Number.isInteger(p.versao) || p.versao > VERSAO) {
     throw new Error('esse progresso foi salvo por uma versão mais nova do EST-LAB: atualize a página e tente de novo');

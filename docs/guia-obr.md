@@ -100,7 +100,7 @@ instante. Antes de uma decisão grande (virar no verde, começar o desvio), conf
 - `media(luz_refletida(1), 5)` faz a média de 5 leituras: uma leitura errada pesa menos;
 - ou leia de novo depois de um pequeno avanço.
 
-No simulador, ligue **Sensores com ruído** para ver se a decisão aguenta leituras que variam.
+No simulador, ligue **Sensores imperfeitos, como no robô real** para ver se a decisão aguenta leituras que variam.
 
 ## 4. Mostrar o que o robô está pensando
 

@@ -78,6 +78,8 @@ html.embutido .topo { display: none; }
 html.embutido .layout { padding: 10px 14px 8px; }
 html.embutido .palco { gap: 10px; }
 html.embutido .rodape { display: none; }
+/* o que a página de programar já tem nos menus dela, e o que é só do professor (?professor no endereço) */
+html.embutido .so-sozinho, html:not(.professor) .so-professor { display: none; }
 /* ao lado do código, quem roda e para é um botão só, o Testar da página; aqui ficam a pista e os desafios */
 #btPausar { display: none; }
 html.ao-lado #btPausar { display: inline-flex; }
