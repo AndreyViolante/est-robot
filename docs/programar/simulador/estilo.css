@@ -83,6 +83,7 @@ html.embutido .so-sozinho, html:not(.professor) .so-professor { display: none; }
 /* ao lado do código, quem roda e para é um botão só, o Testar da página; aqui ficam a pista e os desafios */
 #btPausar { display: none; }
 html.ao-lado #btPausar { display: inline-flex; }
+html.ao-lado .avisos.so-compilacao, html.ao-lado .avisos .da-compilacao { display: none; }
 html.ao-lado #btExecutar, html.ao-lado #btReiniciar { display: none; }
 html.ao-lado .comandos .onde-linha { order: -1; flex: 1 1 18em; }
 .passos { display: grid; gap: 6px; }

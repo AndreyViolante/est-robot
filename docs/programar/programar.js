@@ -532,7 +532,8 @@ async function compilarComMensagens(motivo = 'compilou') {
   for (const aviso of r.avisos_do_codigo || []) mostrarAviso(aviso, r);
   guardarVersao(motivo, {fonte: r.fonte, nome: limparNome(r.nome), modo: r.modo,
                          blocos: r.modo === 'blocos' && blocos ? blocos.estado() : null});
-  mensagem('ok compilou', 'Tudo certo com o programa', `<p class="miudo">${escapar(r.nome)}: ${r.bytes.length / 2} bytes` +
+  const comAviso = (r.avisos || []).length + (r.avisos_do_codigo || []).length > 0;
+  mensagem('ok compilou', comAviso ? 'Dá para rodar assim mesmo' : 'Tudo certo com o programa', `<p class="miudo">${escapar(r.nome)}: ${r.bytes.length / 2} bytes` +
     `${r.espaco ? `, ${escapar(r.espaco)}` : ''}</p>`);
   return r;
 }

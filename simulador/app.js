@@ -1546,10 +1546,13 @@ function marcarLinhas() {
 }
 
 function atualizarAvisos() {
-  const lista = [...(P && P.avisos ? P.avisos : []), ...robo.avisos];
+  // os da compilação já aparecem nas mensagens da página de programar: ao lado do código, só os da corrida
+  const daCompilacao = P && P.avisos ? P.avisos : [], daCorrida = [...robo.avisos];
   const caixa = $('avisos');
-  caixa.hidden = !lista.length;
-  caixa.innerHTML = lista.map(a => `<p>${escapar(a)}</p>`).join('');
+  caixa.hidden = !daCompilacao.length && !daCorrida.length;
+  caixa.classList.toggle('so-compilacao', !daCorrida.length);
+  caixa.innerHTML = daCompilacao.map(a => `<p class="da-compilacao">${escapar(a)}</p>`).join('') +
+                    daCorrida.map(a => `<p>${escapar(a)}</p>`).join('');
 }
 
 const TEXTO_ESTADO = {

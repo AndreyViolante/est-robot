@@ -326,6 +326,7 @@ body.com-robo .dica-simular { display: none; }
   html.com-sim:not(.tela-cheia, .sim-amplo) .painel > :not(.console) { display: none; }
   html.com-sim:not(.tela-cheia, .sim-amplo) .painel:not(:has(.msg)) { display: none; }
   html.com-sim .painel .console { padding-bottom: 14px; }
+  html.com-sim .painel, html.com-sim .painel .console, html.com-sim #mensagens { grid-template-columns: minmax(0, 1fr); }
   html.com-sim:not(.tela-cheia, .sim-amplo) .painel .console:not(:has(.msg:not(.compilou))) { padding: 0; }
   html.com-sim:not(.tela-cheia, .sim-amplo) .painel .console:not(:has(.msg:not(.compilou))) .console-topo { display: none; }
   html.com-sim:not(.tela-cheia, .sim-amplo) .msg.compilou { display: flex; align-items: baseline; gap: 12px; padding: 6px 13px; }

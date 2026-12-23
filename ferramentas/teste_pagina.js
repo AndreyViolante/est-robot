@@ -226,6 +226,14 @@ async function main() {
     const rotulo = (await pagina.innerText('#btSimular')).trim();
     await pagina.keyboard.press('Control+Enter');
     await pagina.locator('#btSimular', {hasText: 'Parar'}).waitFor();
+    await escrever('from robo import *\nmotores(30, 30)\nesperar(1)\n');
+    await pagina.click('#btSimular');
+    await pagina.locator('#mensagens .msg.aviso', {hasText: 'ficam ligados'}).waitFor();
+    await noSim.waitForSelector('#avisos .da-compilacao', {state: 'attached'});
+    confere('o aviso do programa aparece uma vez só, perto do código', !await noSim.isVisible('#avisos'));
+    await escrever('from robo import *\nandar_cm(60)\n');
+    await pagina.click('#btSimular');
+    await pagina.locator('#btSimular', {hasText: 'Parar'}).waitFor();
     const segue = await noSim.evaluate(() => ({mesmo: window.marcaDoTeste === 1, pista: document.getElementById('pista').value}));
     confere('mudar o programa para o robô, e o Testar roda o novo na mesma pista, sem recarregar',
             parou === 'pronto' && rotulo === 'Testar' && segue.mesmo && segue.pista === 'oval', JSON.stringify({parou, rotulo, segue}));
