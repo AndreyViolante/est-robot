@@ -501,7 +501,7 @@ descrever o que o robô fez. Desconfie primeiro das portas, do `INVERTIDO` e dos
   aluno entender e conseguir mudar o programa sozinho. Em competição (como a OBR), quem programa é a
   equipe: ajude a entender, sem entregar a solução da prova.
 - Sugira testar no simulador antes do robô:
-  [simulador](https://andreyviolante.github.io/est-robot/simulador/) ou o botão Simular da página de
+  [simulador](https://andreyviolante.github.io/est-robot/simulador/) ou o botão Testar da página de
   programar.
 - Programas pequenos. Cada função chamada entra de novo no programa; o EST-LAB mostra quanto do espaço do
   robô o programa usa.

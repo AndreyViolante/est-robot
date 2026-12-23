@@ -315,8 +315,14 @@ function reiniciar() {
 // o desafio (ou a rodada da OBR) já teve resultado: Executar começa outra tentativa
 const acabou = () => !!((prova && prova.resultado) || (placar && placar.fim));
 
+/* Na página de programar: o programa do editor mudou, e este aqui é o de antes. Rodar é com o Testar dela, que traz o novo. */
+function testarNaPagina() {
+  if (!document.documentElement.classList.contains('antigo')) return false;
+  try { window.parent.ESTTestar(); return true; } catch (e) { return false; }
+}
+
 function executarOuPausar() {
-  if (!vm) return;
+  if (testarNaPagina() || !vm) return;
   if (estado === 'rodando') {
     estado = 'pausado';
     passoAPasso = false; motivoParada = null;
@@ -332,7 +338,7 @@ function executarOuPausar() {
 
 // executa até o programa chegar numa linha (a próxima, ou a mesma de novo num laço) e pausa
 function proximaLinha() {
-  if (!vm || !marcas.length) return;
+  if (testarNaPagina() || !vm || !marcas.length) return;
   if (estado !== 'pausado') mostrarAba('programa');
   if (estado === 'terminou' || estado === 'erro' || acabou()) reiniciar();
   passoAPasso = true;
@@ -1492,7 +1498,7 @@ function montarFonte() {
 let ultimoAviso = '';
 function avisarEditor() {
   if (!document.documentElement.classList.contains('embutido')) return;
-  const linhas = {ativa: [], dentro: [], erro: []};
+  const linhas = {estado, ativa: [], dentro: [], erro: []};
   if (estado === 'erro' && vm.erro) linhas.erro.push(linhaDoPc(vm.erro.pc));
   else if (estado === 'rodando' || estado === 'pausado') {
     for (const th of vm.ativas()) linhas[th.esperandoThread ? 'dentro' : 'ativa'].push(linhaDoPc(th.pc));
@@ -1555,6 +1561,8 @@ function atualizarEstado() {
   $('btProxima').disabled = !vm || !marcas.length;
   bt.textContent = {rodando: 'Pausar', pausado: 'Continuar', terminou: 'Executar de novo', erro: 'Executar de novo'}[estado] || 'Executar';
   if (acabou() && estado !== 'rodando') bt.textContent = 'Executar de novo';
+  $('btPausar').disabled = !(estado === 'rodando' || (estado === 'pausado' && !acabou()));
+  $('btPausar').textContent = estado === 'pausado' && !acabou() ? 'Continuar' : 'Pausar';
   const el = $('estado');
   el.title = '';
   el.className = 'estado' + (estado === 'terminou' ? ' ok' : estado === 'erro' ? ' erro' : '');
@@ -1728,6 +1736,14 @@ function mostrarPrograma() {
   $('botoes').hidden = !usaBotoes;
   apertarBotao(0);
   atualizarAvisos();
+}
+
+/** Outro programa na mesma pista e no mesmo desafio (o Testar da página de programar): o robô volta para a largada. */
+function novoPrograma(dados) {
+  lerPrograma(dados);
+  vm = novaVM();
+  reiniciar();
+  mostrarPrograma();
 }
 
 function trocarExemplo(i) {
@@ -2216,10 +2232,17 @@ function atualizarResultado() {
     $('resultadoTitulo').textContent = titulo;
     $('resultadoTexto').textContent = texto;
   }
+  // na página de programar, quem não cumpriu precisa mexer no programa: tentar o mesmo de novo dá no mesmo
+  const mudar = embutido && !ok;
+  $('btMudarPrograma').hidden = !mudar;
+  $('btTentarDeNovo').hidden = mudar;
   caixa.className = `resultado ${ok ? 'ok' : 'falhou'}`;
   caixa.hidden = !titulo || estado === 'rodando';
 }
-$('btTentarDeNovo').addEventListener('click', () => { reiniciar(); $('btExecutar').focus(); });
+const embutido = document.documentElement.classList.contains('embutido');
+function mudarPrograma() { try { window.parent.ESTMudarPrograma(); } catch (e) { /* outra origem */ } }
+$('btTentarDeNovo').addEventListener('click', () => { reiniciar(); executarOuPausar(); });
+$('btMudarPrograma').addEventListener('click', () => { reiniciar(); mudarPrograma(); });
 
 // faixas onde parar, marcos para passar (o número fica verde quando o robô passa) e o contorno da largada
 function desenharDesafio(c) {
@@ -2303,6 +2326,7 @@ $('sementeSurpresa').addEventListener('change', ev => {
 $('btProximoDesafio').addEventListener('click', () => {
   const proximo = proximoDesafio(desafio);
   if (proximo) entrarDesafio(proximo.id);
+  if (proximo && document.documentElement.classList.contains('ao-lado')) mudarPrograma();
 });
 
 // dentro da página de programar: o link do programa leva junto o desafio aberto (quem abrir vê o programa nele)
@@ -2562,7 +2586,7 @@ EST.app = {robo, pista: () => pista, pistaGuardada: () => PISTA_DO_COMECO, troca
            pausar: () => { if (estado === 'rodando') { estado = 'pausado'; if (audio) audio.suspend(); } silenciar(); atualizarTudo(); },
            rodando: () => estado === 'rodando',
            // para a página de programar, com o código dela ao lado:
-           esconderFonte, alternarParada, paradas: () => [...paradas], linhasComCodigo: () => [...linhasComCodigo]};
+           novoPrograma, estado: () => estado, esconderFonte, alternarParada, paradas: () => [...paradas], linhasComCodigo: () => [...linhasComCodigo]};
 /* Uma trilha de desafios a mais: {id, titulo, desafios: [{id, titulo, objetivo, dica, pista, largada, limite,
    verificar, ...}]}, como os de desafios.js. Se a página abriu num desafio dela (da última vez, ou pelo link de um
    programa), entra nele agora. Devolve true quando entrou. */
@@ -2616,6 +2640,7 @@ window.addEventListener('hashchange', () => { if (location.hash === '#codigo') j
 })();
 $('pista').addEventListener('change', ev => { if (!desafio) trocarPista(ev.target.value); });
 $('btExecutar').addEventListener('click', executarOuPausar);
+$('btPausar').addEventListener('click', executarOuPausar);
 $('btProxima').addEventListener('click', proximaLinha);
 $('fonte').addEventListener('click', ev => {
   const el = ev.target.closest && ev.target.closest('.nl.cod');

@@ -107,11 +107,13 @@ luz e os motores do robô, o que ele está fazendo e **Próxima linha**. As ferr
 arena aparecem só quando servem. **Gravar vídeo da pista** grava até 3 minutos e baixa um vídeo (mp4 no Chrome e no
 Edge) para o aluno mandar pelo WhatsApp ou para mostrar na aula. **Esconder** tira a coluna da direita e deixa a pista
 maior. Na página de programar, com o simulador ao lado do código, a linha (ou o bloco) que está rodando acende no
-próprio editor, e em Python clicar no número de uma linha faz o programa pausar nela.
+próprio editor, e em Python clicar no número de uma linha faz o programa pausar nela. O ciclo é sempre o mesmo:
+escolher um comando na lista por categoria (ou escrever), clicar em **Testar** (Ctrl+Enter), mudar e testar de novo;
+o robô volta sozinho para a largada, na mesma pista e no mesmo desafio.
 
 **Sem instalar nada:** a página [programar](https://andreyviolante.github.io/est-robot/programar/)
 roda no Chrome ou no Edge, inclusive em Chromebook: o aluno escreve em Python ou monta com blocos
-(vendo o Python ao lado), simula e envia pelo cabo USB.
+(vendo o Python ao lado), testa no simulador e envia pelo cabo USB.
 
 - **Sem internet:** depois da primeira visita, a página funciona sem internet naquele navegador
   (editor, blocos, simulador e envio). Num laboratório com internet ruim, abra a página uma vez em cada

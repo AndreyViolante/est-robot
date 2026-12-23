@@ -70,7 +70,7 @@
         </div>
       </div>
       <div class="executar">
-        <button id="btSimular" class="bt simular" type="button" title="Compila e roda o programa no robô do simulador"><svg class="play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>Simular</button>
+        <button id="btSimular" class="bt simular" type="button" title="Roda o programa no robô do simulador (Ctrl+Enter)"><svg class="play" viewBox="0 0 12 12" aria-hidden="true"><path class="ic-play" d="M2 1l9 5-9 5z"/><path class="ic-parar" d="M2 2h8v8H2z"/></svg><span id="rotuloTestar">Testar</span></button>
         <span id="blocoEnvio" class="envio"><button id="btEnviar" class="bt principal" type="button"
               title="Compila, envia pelo USB e já executa (Ctrl+Shift+B)">Enviar ao robô</button></span>
         <!-- Bluetooth (Web Serial): Chrome do Android e do computador. Ainda não conferido no robô. -->
@@ -91,6 +91,12 @@
 <main class="layout">
   <section class="editor" aria-label="Programa">
     <div class="area-codigo" id="areaPython" role="tabpanel" aria-labelledby="abaPython">
+      <!-- os comandos por categoria, com os nomes e as cores da aba Blocos (programar.js, CATEGORIAS) -->
+      <nav class="categorias" id="categorias" aria-label="Comandos do robô"></nav>
+      <div class="gaveta" id="gaveta" hidden role="group" aria-labelledby="tituloGaveta">
+        <h2 id="tituloGaveta"></h2>
+        <div id="itensGaveta"></div>
+      </div>
       <textarea id="codigo" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Código do programa"></textarea>
     </div>
     <div class="area-blocos" id="areaBlocos" role="tabpanel" aria-labelledby="abaBlocos" hidden>
@@ -109,7 +115,7 @@
       </div>
     </div>
     <p class="rodape-editor"><span id="guardado">O programa fica guardado neste navegador.</span>
-      <span class="so-largo"><span class="dica-atalhos">Ctrl+S guarda uma versão. Ctrl+Shift+B envia ao robô.</span><span class="dica-pausa">Clique no número de uma linha para o programa pausar nela.</span></span></p>
+      <span class="so-largo"><span class="dica-atalhos">Ctrl+Enter testa. Ctrl+S guarda uma versão. Ctrl+Shift+B envia ao robô.</span><span class="dica-pausa">Clique no número de uma linha para o programa pausar nela.</span></span></p>
   </section>
 
   <!-- teclado de programação: no celular e no tablet, aparece logo acima do teclado enquanto o código está em edição.
@@ -154,7 +160,7 @@
       <p class="robo" id="estadoBluetooth" role="status" hidden>Pareie o robô no Bluetooth do aparelho antes (senha 1234).</p>
       <p class="sem-usb" id="semUsb" hidden>Para enviar ao robô, abra esta página no Chrome ou no Edge de um computador
         ou Chromebook (pelo USB), ou no Chrome do Android (pelo Bluetooth). Aqui dá para escrever e simular.</p>
-      <p class="dica-simular">Sem o robô por perto? <b>Simular</b> roda o programa aqui na página.</p>
+      <p class="dica-simular">Sem o robô por perto? <b>Testar</b> roda o programa aqui na página.</p>
       <p class="python" id="estadoPython" role="status">Preparando o Python do navegador…</p>
     </section>
 
@@ -181,6 +187,13 @@
     <h2 id="ajudaTitulo">Como usar esta página</h2>
     <button id="btFecharAjuda" class="bt pequeno" type="button">Fechar</button>
   </div>
+      <h3>Programar, testar e mudar</h3>
+      <ol>
+        <li>Clique numa categoria (Movimento, Sensores...) e escolha um comando: ele entra no programa, com o número
+          marcado para você trocar.</li>
+        <li>Clique em <b>Testar</b>: o robô roda o programa na pista, ao lado do código.</li>
+        <li>Mude o programa e clique em <b>Testar</b> de novo. O robô volta sozinho para a largada, na mesma pista.</li>
+      </ol>
       <h3>Enviar pelo cabo USB</h3>
       <ol>
         <li>Use o Chrome ou o Edge num computador ou Chromebook.</li>

@@ -192,11 +192,37 @@ async function main() {
     confere('compila com o Python do navegador (função, if numa linha, break, abs, media)', bytesPython > 0, ok);
     await pagina.locator('#sim').waitFor({state: 'visible'});
     const quadro = pagina.frameLocator('#quadroSim');
-    await quadro.locator('#btExecutar:not([disabled])').waitFor();
-    await quadro.locator('#btExecutar').click();
-    await pagina.waitForTimeout(2500);
+    await quadro.locator('#relogio', {hasText: /^[1-9]/}).waitFor();          // o Testar já roda o programa
     const relogio = await quadro.locator('#relogio').innerText();
     confere('o simulador abre com o programa e executa', !/^0,0 s$/.test(relogio.trim()), relogio);
+
+    // ---- o ciclo: pôr um comando da lista, testar, mudar e testar de novo, sem fechar nada e na mesma pista
+    await escrever('from robo import *\n');
+    const noSim = pagina.frame({url: /simulador\/index\.html/});
+    await noSim.selectOption('#onde', 'p:oval');
+    await noSim.evaluate(() => { window.marcaDoTeste = 1; });
+    const porComando = async (categoria, comando) => {
+      await pagina.click(`#categorias button:text-is("${categoria}")`);
+      await pagina.click(`#itensGaveta button:has(code:text-is("${comando}"))`);
+    };
+    await porComando('Movimento', 'andar_cm(20)');
+    await pagina.keyboard.type('60');
+    await porComando('Repetir', 'while True:');
+    await porComando('Tela e som', "mostrar('Oi')");
+    await porComando('Sensores', 'distancia(4)');
+    const escrito = await pagina.evaluate(() => document.querySelector('.CodeMirror').CodeMirror.getValue().trim());
+    confere('a lista de comandos escreve no programa, cada um no seu lugar',
+            escrito === 'from robo import *\nandar_cm(60)\nwhile True:\n    mostrar(distancia(4))', JSON.stringify(escrito));
+    await pagina.click('#btSimular');
+    await pagina.locator('#btSimular', {hasText: 'Parar'}).waitFor();
+    await pagina.evaluate(() => { const cm = document.querySelector('.CodeMirror').CodeMirror; cm.replaceRange('30', {line: 1, ch: 9}, {line: 1, ch: 11}); });
+    const parou = await noSim.evaluate(() => EST.app.estado());
+    const rotulo = (await pagina.innerText('#btSimular')).trim();
+    await pagina.keyboard.press('Control+Enter');
+    await pagina.locator('#btSimular', {hasText: 'Parar'}).waitFor();
+    const segue = await noSim.evaluate(() => ({mesmo: window.marcaDoTeste === 1, pista: document.getElementById('pista').value}));
+    confere('mudar o programa para o robô, e o Testar roda o novo na mesma pista, sem recarregar',
+            parou === 'pronto' && rotulo === 'Testar' && segue.mesmo && segue.pista === 'oval', JSON.stringify({parou, rotulo, segue}));
     await pagina.click('#btFecharSim');
     await pagina.locator('#sim').waitFor({state: 'hidden'});
 

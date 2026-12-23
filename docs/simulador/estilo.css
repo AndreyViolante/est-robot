@@ -78,8 +78,13 @@ html.embutido .topo { display: none; }
 html.embutido .layout { padding: 10px 14px 8px; }
 html.embutido .palco { gap: 10px; }
 html.embutido .rodape { display: none; }
-/* o programa mudou no editor: quem manda agora é o Simular da página, e o Executar daqui deixa de ser o azul */
-html.antigo .bt.principal { background: var(--panel); border-color: var(--line); color: var(--fg); }
+/* ao lado do código, quem roda e para é um botão só, o Testar da página; aqui ficam a pista e os desafios */
+#btPausar { display: none; }
+html.ao-lado #btPausar { display: inline-flex; }
+html.ao-lado #btExecutar, html.ao-lado #btReiniciar { display: none; }
+html.ao-lado .comandos .onde-linha { order: -1; flex: 1 1 18em; }
+.passos { display: grid; gap: 6px; }
+.passos .bt { justify-content: center; }
 
 /* ---- layout ---- */
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); gap: 20px;
@@ -156,7 +161,7 @@ html.projetor .onde-linha { order: 2; flex-basis: 100%; }
 .resultado-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
 .resultado .bt { background: transparent; border-color: rgba(255, 255, 255, 0.7); color: #fff; }
 .resultado .bt:hover { border-color: #fff; background: rgba(255, 255, 255, 0.14); }
-.resultado .bt:not([hidden]):first-child, .resultado .bt[hidden] + .bt { background: #fff; border-color: #fff; color: #14161b; }
+.resultado .bt:not([hidden]):first-child, .resultado .bt[hidden] + .bt:not(#btTentarDeNovo), .resultado .bt[hidden] + .bt[hidden] + .bt { background: #fff; border-color: #fff; color: #14161b; }
 .resultado :focus-visible { outline-color: #fff; }
 .bt.gravando { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: #c4252b; border-color: #c4252b; color: #fff; font-variant-numeric: tabular-nums; }
 .bt.gravando:disabled { opacity: 1; background: #545c6b; border-color: #545c6b; }
@@ -368,7 +373,7 @@ kbd { font: 0.78rem var(--mono); border: 1px solid var(--line); border-bottom-wi
   .vista-barra .motores { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
   .vista-barra .motor { grid-template-columns: 1.2em 1fr 2.2em; }
   .motor .papel { display: none; }
-  .vista-barra #btProxima { grid-column: 1 / -1; justify-content: center; }
+  .vista-barra .passos { grid-column: 1 / -1; }
   .lcd-moldura { width: 140px; }
   .comandos > .bt, .comandos-fim .bt { padding-inline: 13px; }
   .desafio-num { display: none; }

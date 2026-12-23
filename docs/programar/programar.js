@@ -9,11 +9,10 @@ const LIMITE_MS = 20000;          // compilação mais longa que isso: laço do 
 
 const INICIAL = `from robo import *
 
-# Primeiro programa: ligue o robô no USB e clique em "Enviar ao robô".
-# Se a luz acender, o robô apitar e aparecer "Funcionou!" na tela,
-# o navegador está conversando com a controladora.
-# Sem o robô, clique em "Simular" para ver o programa rodando aqui.
-# Depois apague as linhas abaixo e escreva o seu programa aqui.
+# 1. Clique em "Testar": o robô roda este programa no simulador.
+# 2. Mude um comando, ou escolha outro na lista.
+# 3. Teste de novo.
+# Com o robô no USB, "Enviar ao robô" roda o programa nele.
 
 luz('azul')
 tocar(440, 0.5)
@@ -224,6 +223,28 @@ function criarEditor(caixa, somenteLeitura = false) {
     }
   };
   cm.inserirModelo = inserir;
+  let semCursor = true;                 // programa aberto agora: ninguém escolheu ainda onde escrever
+  cm.on('focus', () => { semCursor = false; });
+  /** Um comando escolhido na lista: entra numa linha própria, embaixo da do cursor e com o recuo certo (dentro do bloco,
+      se a linha termina em ":"). Um valor (uma leitura de sensor, uma conta) entra no lugar do que está selecionado. */
+  const inserirComando = (modelo, valor) => {
+    if (semCursor) cm.setCursor(cm.lastLine());
+    const de = cm.getCursor('from'), linha = cm.getLine(de.line), antes = linha.slice(0, de.ch);
+    if (valor && (cm.somethingSelected() || (antes.trim() && /[(,=<>+\-*/ ]$/.test(antes)))) { inserir(modelo); return; }
+    const texto = valor ? `mostrar(${modelo})` : modelo;
+    let n = de.line, recuo = linha.match(/^\s*/)[0];
+    if (linha.trim()) {
+      if (/:\s*(#.*)?$/.test(linha)) recuo += '    ';
+      if (/^(else|elif)\b/.test(texto) && !/^\s*(if|elif)\b/.test(linha)) recuo = recuo.slice(4);
+      else if (/^(else|elif)\b/.test(texto)) recuo = linha.match(/^\s*/)[0];
+      const seguinte = cm.getLine(n + 1);
+      if (seguinte === undefined || seguinte.trim()) cm.replaceRange('\n', {line: n, ch: linha.length});
+      n++;
+    } else if (/^(else|elif)\b/.test(texto)) recuo = recuo.slice(4);
+    cm.replaceRange(recuo, {line: n, ch: 0}, {line: n, ch: cm.getLine(n).length});
+    cm.setCursor({line: n, ch: recuo.length});
+    inserir(texto);
+  };
   // o show-hint só atualiza a lista no quadro seguinte e, até lá, engole o Enter: atualiza na hora
   cm.on('startCompletion', () => {
     const atualizar = () => { if (cm.state.completionActive) cm.state.completionActive.update(); };
@@ -249,7 +270,7 @@ function criarEditor(caixa, somenteLeitura = false) {
   };
   return {
     valor: () => cm.getValue(),
-    trocar: t => { limparErro(); cm.setValue(t); cm.clearHistory(); },
+    trocar: t => { limparErro(); cm.setValue(t); cm.clearHistory(); semCursor = true; },
     aoMudar: f => cm.on('change', f),
     marcarErro: n => {
       limparErro();
@@ -292,6 +313,11 @@ function criarEditor(caixa, somenteLeitura = false) {
     },
     focar: () => cm.focus(),
     atualizar: () => cm.refresh(),
+    inserirComando: (modelo, valor) => {
+      cm.operation(() => inserirComando(modelo, valor));
+      cm.focus();
+      cm.scrollIntoView(null, 60);
+    },
     inserir: modelo => {
       inserir(modelo);
       cm.focus();
@@ -526,12 +552,12 @@ quadro.addEventListener('load', () => {
   try { doc = quadro.contentDocument; } catch (e) { /* outra origem */ }
   if (!doc || quadro.src === 'about:blank') return;
   for (const a of doc.querySelectorAll('a[href]')) a.target = '_top';     // links do simulador abrem fora do quadro
-  quadro.focus();
+  if (!simAoLado()) quadro.focus();             // ao lado, o cursor continua no código
   ligarAoSimulador();
   if (rodarAoAbrir) rodarNoSimulador();
 });
 
-/* Quem apertou Simular quer ver o robô andar: o simulador já abre rodando (é o botão Executar dele). Um programa que
+/* Quem apertou Testar quer ver o robô andar: o simulador já abre rodando (é o botão Executar dele). Um programa que
    veio num link espera a pessoa apertar. */
 let rodarAoAbrir = false;
 function rodarNoSimulador() {
@@ -568,7 +594,7 @@ $('btAmpliarSim').addEventListener('click', () => {
   arrumarSimulador();
 });
 /* O que o simulador está rodando: {fonte, modo, nome}. Enquanto for o mesmo programa do editor, a linha que está
-   rodando acende nele e o botão azul é o Executar do simulador; se o programa mudou, volta a ser o Simular. */
+   rodando acende nele. Se o programa mudou, o robô volta para a largada e espera o próximo Testar. */
 let simulado = null;
 const simuladorIgual = () => !!simulado && !$('sim').hidden && simulado.modo === modo && simulado.fonte === fonteAtual();
 function appDoSimulador() {
@@ -576,16 +602,32 @@ function appDoSimulador() {
 }
 function ligarAoSimulador() {
   const igual = simuladorIgual(), app = simulado && appDoSimulador(), noPython = igual && modo === 'python' && simAoLado();
-  document.documentElement.classList.toggle('sim-igual', igual);
   document.documentElement.classList.toggle('sim-pausa', noPython && !!editor.aoClicarNumero);
-  if (simulado) $('simTitulo').textContent = igual ? simulado.nome : 'O programa mudou: aperte Simular de novo';
+  if (simulado) $('simTitulo').textContent = igual ? simulado.nome : 'O programa mudou: clique em Testar';
   if (app) {
-    quadro.contentDocument.documentElement.classList.toggle('antigo', !igual);
+    const raiz = quadro.contentDocument.documentElement;
+    raiz.classList.toggle('ao-lado', simAoLado());
+    raiz.classList.toggle('antigo', !igual);
+    if (!igual && app.estado() !== 'pronto') app.reiniciar();
     app.esconderFonte(!!editor.acender && simulado.modo === 'python' && modo === 'python' && simAoLado());
   }
   if (editor.marcarParadas) editor.marcarParadas(noPython && app ? app.paradas() : []);
   if (igual) globalThis.ESTLinhasDoSimulador(ultimasLinhas); else apagarLinhas();
+  rotuloDoTestar();
 }
+// um botão só: Testar roda o que está escrito agora; enquanto o robô anda ao lado, ele é o Parar
+const testando = () => simuladorIgual() && simAoLado() && ultimasLinhas.estado === 'rodando';
+function rotuloDoTestar() {
+  const sim = testando();
+  if (sim === $('btSimular').classList.contains('parar')) return;
+  $('btSimular').classList.toggle('parar', sim);
+  $('rotuloTestar').textContent = sim ? 'Parar' : 'Testar';
+}
+globalThis.ESTTestar = () => simular();             // chamadas pelo simulador (app.js)
+globalThis.ESTMudarPrograma = () => {
+  if (!simAoLado()) fecharSimulador();
+  else if (modo === 'python') editor.focar();
+};
 function apagarLinhas() {
   if (editor.acender) editor.acender({});
   if (blocos) blocos.acenderLinha(0);
@@ -593,6 +635,7 @@ function apagarLinhas() {
 let ultimasLinhas = {ativa: [], dentro: [], erro: []};
 globalThis.ESTLinhasDoSimulador = linhas => {      // chamada pelo simulador (app.js, avisarEditor)
   ultimasLinhas = linhas;
+  rotuloDoTestar();
   if (!simuladorIgual()) return;
   if (modo === 'blocos') blocos.acenderLinha(linhas.erro[0] || linhas.ativa[0] || 0);
   else if (editor.acender) editor.acender(linhas);
@@ -615,6 +658,8 @@ let desafioDoLink = null;        // {desafio, semente}: o simulador abre nele, n
 function abrirSimulador(r, {rodar = true} = {}) {
   window.ESTPROGRAMA = {nome: r.nome, gerado: agora(), bytes: r.bytes, fonte: r.fonte, linhas: r.linhas,
                         variaveis: r.variaveis, avisos: avisosEmTexto(r), ...(desafioDoLink || {})};
+  // o simulador já está aberto: só troca o programa, e a pista, o desafio e o zoom continuam
+  const app = !$('sim').hidden && !desafioDoLink && simulado ? appDoSimulador() : null;
   desafioDoLink = null;
   mostrarTeclado(false);
   apagarLinhas();
@@ -622,6 +667,12 @@ function abrirSimulador(r, {rodar = true} = {}) {
   $('sim').hidden = false;
   simulado = {fonte: r.fonte, modo: r.modo, nome: r.nome};
   arrumarSimulador();
+  if (app) {
+    app.novoPrograma(window.ESTPROGRAMA);
+    ligarAoSimulador();
+    if (rodar) rodarNoSimulador();
+    return;
+  }
   rodarAoAbrir = rodar;
   quadro.src = `simulador/index.html?${Date.now()}`;     // carrega de novo: o programa.js lê o ESTPROGRAMA
 }
@@ -892,7 +943,7 @@ async function simular(opcoes) {
   }
 }
 
-$('btSimular').addEventListener('click', () => simular());
+$('btSimular').addEventListener('click', () => { if (testando()) appDoSimulador().reiniciar(); else simular(); });
 if (temUsb) {
   $('btEnviar').addEventListener('click', () => enviarAoRobo(true));
   $('btGravar').addEventListener('click', () => enviarAoRobo(false));
@@ -924,9 +975,10 @@ function guardarAgora() {
   guardarVersao('Ctrl+S');
   $('guardado').textContent = salvar() ? 'Guardado neste navegador.' : 'Este navegador não deixa guardar: use Baixar .py.';
 }
-document.addEventListener('keydown', e => {           // Ctrl+S guarda; Ctrl+Shift+B envia, como no VS Code
+document.addEventListener('keydown', e => {           // Ctrl+Enter testa; Ctrl+S guarda; Ctrl+Shift+B envia, como no VS Code
   if (!(e.ctrlKey || e.metaKey) || e.altKey || (!$('sim').hidden && !simAoLado())) return;
   const tecla = e.key.toLowerCase();
+  if (tecla === 'enter' && !e.shiftKey) { e.preventDefault(); simular(); }
   if (tecla === 's' && !e.shiftKey) { e.preventDefault(); guardarAgora(); }
   if (tecla === 'b' && e.shiftKey) { e.preventDefault(); temUsb ? enviarAoRobo(true) : temBluetooth ? enviarPorBluetooth(true) : simular(); }
 });
@@ -1031,7 +1083,7 @@ async function abrirEst(arq) {
   mensagem(p.exata ? 'ok' : 'aviso', `Programa "${escapar(p.nome)}" da IDE, agora em Python`,
     `<p>${estado}</p>` + (p.avisos.length ? `<ul>${p.avisos.map(a => `<li>${escapar(a)}</li>`).join('')}</ul>` : '') +
     (r.programas.length > 1 ? `<p>O projeto tem mais ${r.programas.length - 1} programa(s): abri o primeiro.</p>` : '') +
-    '<p>Aperte <b>Simular</b> para ver rodando.</p>');
+    '<p>Aperte <b>Testar</b> para ver rodando.</p>');
 }
 
 function trocarPrograma(texto, nome) {
@@ -1500,6 +1552,70 @@ $('btVerPython').addEventListener('click', () => {
 let querVerPython = null;
 try { querVerPython = localStorage.getItem(CHAVE_ESPELHO); } catch (e) { /* sem armazenamento */ }
 verPython(querVerPython ? querVerPython === '1' : janelaLarga.matches);
+
+// ---------------------------------------------------------------- comandos por categoria, ao lado do Python
+/* As categorias da aba Blocos, com o mesmo nome e a mesma cor. Clicar num comando escreve ele no programa, com o que
+   dá para trocar já selecionado (os modelos são os do autocompletar, comandos.js). [nome, cor, comandos] */
+const CATEGORIAS = [
+  ['Movimento', 'movimento', 'andar re andar_cm virar_direita virar_esquerda girar_direita girar_esquerda motores parar mover ' +
+    'motor ligar_motor desligar_motor motor_medio ligar_motor_medio desligar_motor_medio configurar'],
+  ['Sensores', 'sensores', 'luz_refletida cor_vista distancia tocado botao_apertado limite giroscopio zerar_giroscopio ' +
+    'velocidade_do_giro cronometro zerar_cronometro graus_do_motor rotacoes_do_motor potencia_do_motor zerar_motor'],
+  ['Esperar', 'esperar', 'esperar esperar_distancia esperar_luz esperar_cor esperar_toque esperar_botao'],
+  ['Decidir', 'decidir', 'if else elif'],
+  ['Repetir', 'repetir', 'while for ao_mesmo_tempo tarefa'],
+  ['Tela e som', 'tela', 'mostrar luz apagar_luz bip tocar melodia circulo reta retangulo'],
+  ['Contas', 'contas', 'aleatorio arredondar abs min max'],
+  ['Variáveis', 'variaveis', 'guardar ler'],
+  ['Competição', 'competicao', 'calibrar_na_largada limite_medido media confirmado ajustando painel'],
+  ['Bluetooth', 'outros', 'ligar_bluetooth enviar_mensagem mensagem_recebida desligar_bluetooth'],
+  ['Meus blocos', 'outros', 'def'],
+];
+// os que devolvem um valor: entram dentro de outro comando
+const VALORES = new Set(('luz_refletida cor_vista distancia tocado botao_apertado limite giroscopio velocidade_do_giro cronometro ' +
+  'graus_do_motor rotacoes_do_motor potencia_do_motor aleatorio arredondar abs min max ler limite_medido media confirmado ' +
+  'ajustando mensagem_recebida').split(' '));
+
+function abrirGaveta(botao) {
+  const aberta = $('categorias').querySelector('[aria-expanded="true"]');
+  if (aberta) aberta.setAttribute('aria-expanded', 'false');
+  $('gaveta').hidden = !botao || botao === aberta;
+  if ($('gaveta').hidden) return;
+  const [nome, cor, comandos] = CATEGORIAS[botao.dataset.i];
+  botao.setAttribute('aria-expanded', 'true');
+  $('tituloGaveta').textContent = nome;
+  $('gaveta').style.setProperty('--cor', `var(--c-${cor})`);
+  $('itensGaveta').replaceChildren(...comandos.split(' ').map(c => globalThis.ESTComandos.TODOS.find(i => i[0] === c)).filter(Boolean)
+    .map(([comando, modelo, texto]) => {
+      const b = Object.assign(document.createElement('button'), {type: 'button', className: 'comando'});
+      b.append(Object.assign(document.createElement('code'), {textContent: modelo.replace(/[«»]/g, '').split('\n')[0]}),
+               Object.assign(document.createElement('span'), {textContent: texto}));
+      b.addEventListener('click', () => { abrirGaveta(null); editor.inserirComando(modelo, VALORES.has(comando)); });
+      return b;
+    }));
+  $('gaveta').scrollTop = 0;
+}
+if (editor.inserirComando && globalThis.ESTComandos) {
+  $('categorias').append(...CATEGORIAS.map(([nome, cor], i) => {
+    const b = Object.assign(document.createElement('button'), {type: 'button', textContent: nome});
+    b.dataset.i = i;
+    b.style.setProperty('--cor', `var(--c-${cor})`);
+    b.setAttribute('aria-expanded', 'false');
+    b.setAttribute('aria-controls', 'gaveta');
+    b.addEventListener('click', () => abrirGaveta(b));
+    return b;
+  }));
+  document.addEventListener('pointerdown', e => { if (!$('gaveta').hidden && !e.target.closest('#gaveta, #categorias')) abrirGaveta(null); });
+  window.addEventListener('blur', () => abrirGaveta(null));          // clicou no simulador, que é outro documento
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || $('gaveta').hidden) return;
+    const aberta = $('categorias').querySelector('[aria-expanded="true"]');
+    abrirGaveta(null);
+    aberta.focus();
+  });
+} else {
+  $('categorias').hidden = true;
+}
 
 // ---------------------------------------------------------------- teclado de programação (celular e tablet)
 // Os símbolos que dão trabalho no teclado do celular e os comandos mais usados. Nos trechos, o que está entre « »

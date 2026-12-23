@@ -176,6 +176,7 @@
           <div class="resultado-texto"><strong id="resultadoTitulo"></strong><span id="resultadoTexto"></span></div>
           <div class="resultado-acoes">
             <button id="btProximoDesafio" class="bt" type="button" hidden>Próximo desafio</button>
+            <button id="btMudarPrograma" class="bt" type="button" hidden>Mudar o programa</button>
             <button id="btTentarDeNovo" class="bt" type="button">Tentar de novo</button>
           </div>
         </div>
@@ -193,8 +194,11 @@
           </span>
         </div>
         <div id="motores" class="motores" aria-label="Motores"></div>
-        <button id="btProxima" class="bt pequeno" type="button" disabled
-                title="Executa até o programa chegar na próxima linha e pausa (tecla N)">Próxima linha</button>
+        <div class="passos">
+          <button id="btPausar" class="bt pequeno" type="button" disabled title="Congela o robô onde ele está (Espaço)">Pausar</button>
+          <button id="btProxima" class="bt pequeno" type="button" disabled
+                  title="Executa até o programa chegar na próxima linha e pausa (tecla N)">Próxima linha</button>
+        </div>
       </section>
       <button id="btToque" class="bt toque" type="button" hidden>Sensor de toque (segure)</button>
       <div class="botoes" id="botoes" hidden>

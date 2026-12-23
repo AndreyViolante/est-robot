@@ -23,7 +23,7 @@
   --erro: #bf1f2d;
   /* a cor de cada comando no Python = a do bloco dele (CORES do modo_blocos.js); no escuro, mais claras */
   --c-movimento: #1f57e0; --c-sensores: #0a7285; --c-esperar: #8a6100; --c-decidir: #c04a00; --c-repetir: #1b7a45;
-  --c-tela: #7a3ee3; --c-contas: #5d6b12; --c-variaveis: #b02a83; --c-competicao: #bf1f2d;
+  --c-tela: #7a3ee3; --c-contas: #5d6b12; --c-variaveis: #b02a83; --c-competicao: #bf1f2d; --c-outros: #545c6b;
   --raio: 5px;
   --body: "Segoe UI", system-ui, -apple-system, sans-serif;
   /* Bahnschrift: o desenho das placas de trânsito e das máquinas, já vem no Windows 10 e 11 */
@@ -39,7 +39,7 @@
     --led-azul: #7f9dff; --led-roxo: #b394ff; --led-vermelho: #ff7579;
     --ok: #4cc38a; --alerta: #f0a94b; --erro: #ff7b80;
     --c-movimento: #8fabff; --c-sensores: #54c4da; --c-esperar: #dcb04a; --c-decidir: #ff9a5c; --c-repetir: #5fcb90;
-    --c-tela: #bda2ff; --c-contas: #b9ca5c; --c-variaveis: #f08ac8; --c-competicao: #ff8a8f;
+    --c-tela: #bda2ff; --c-contas: #b9ca5c; --c-variaveis: #f08ac8; --c-competicao: #ff8a8f; --c-outros: #a2a9b8;
     color-scheme: dark;
   }
 }
@@ -50,7 +50,7 @@
     --led-azul: #7f9dff; --led-roxo: #b394ff; --led-vermelho: #ff7579;
     --ok: #4cc38a; --alerta: #f0a94b; --erro: #ff7b80;
     --c-movimento: #8fabff; --c-sensores: #54c4da; --c-esperar: #dcb04a; --c-decidir: #ff9a5c; --c-repetir: #5fcb90;
-    --c-tela: #bda2ff; --c-contas: #b9ca5c; --c-variaveis: #f08ac8; --c-competicao: #ff8a8f;
+    --c-tela: #bda2ff; --c-contas: #b9ca5c; --c-variaveis: #f08ac8; --c-competicao: #ff8a8f; --c-outros: #a2a9b8;
     color-scheme: dark;
 }
 
@@ -109,9 +109,9 @@ body:not(.com-robo) .executar > .simular,
 body.com-robo .executar .envio .bt, body.com-robo .executar .bt.seta { background: #2f5bff; border-color: #2f5bff; }
 body:not(.com-robo) .executar > .simular:hover:not(:disabled),
 body.com-robo .executar .envio .bt:hover:not(:disabled), body.com-robo .executar .bt.seta:hover { background: #4a70ff; border-color: #4a70ff; }
-/* o simulador já roda este programa: o botão azul passa a ser o Executar dele */
-html.sim-igual body:not(.com-robo) .executar > .simular { background: transparent; border-color: #6d7589; }
-html.sim-igual body:not(.com-robo) .executar > .simular:hover:not(:disabled) { background: transparent; border-color: #fff; }
+.ic-parar, .parar .ic-play { display: none; }
+.parar .ic-parar { display: inline; }
+#btSimular { min-width: 6.6em; justify-content: center; }
 /* Enviar e a setinha das outras opções de envio formam um botão dividido */
 .executar:has(.envio:not([hidden])) .menu-envio:not([hidden]) .bt.seta { margin-left: -9px; border-radius: 0 var(--raio) var(--raio) 0; }
 .executar:has(.menu-envio:not([hidden])) .envio .bt { border-radius: var(--raio) 0 0 var(--raio); }
@@ -147,6 +147,22 @@ body.com-robo .executar .bt.seta { border-left-color: rgba(255, 255, 255, 0.5); 
 }
 .area-codigo { min-height: 0; background: var(--code-bg); }
 .area-codigo textarea, .area-codigo .CodeMirror { height: 100%; }
+/* os comandos ao lado do Python: as mesmas linhas com faixa de cor das categorias dos blocos */
+.area-codigo { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.area-codigo[hidden] { display: none; }
+.area-codigo > .CodeMirror, .area-codigo > textarea { grid-area: 1 / 2; }
+.categorias { grid-area: 1 / 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding: 8px 0; background: var(--bg); border-right: 1px solid var(--line); }
+.categorias button { display: block; width: 100%; margin: 0 0 2px; padding: 5px 14px 5px 10px; border: 0; border-left: 10px solid var(--cor); background: transparent;
+                     color: var(--fg); font: 600 0.98rem/1.5 var(--placa); text-align: left; white-space: nowrap; cursor: pointer; }
+.categorias button:hover { background: color-mix(in srgb, var(--cor) 16%, transparent); }
+.categorias button[aria-expanded="true"] { background: var(--cor); color: var(--panel); }
+.gaveta { grid-area: 1 / 2; z-index: 6; width: min(400px, 100%); max-height: 100%; overflow-y: auto; align-self: start; padding: 10px 0;
+          background: var(--panel); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.gaveta h2 { margin: 0 14px 6px; font: 700 1.05rem var(--placa); }
+.comando { display: grid; gap: 1px; width: 100%; padding: 6px 14px; border: 0; background: transparent; color: var(--fg); text-align: left; cursor: pointer; }
+.comando:hover, .comando:focus-visible { background: color-mix(in srgb, var(--cor) 12%, transparent); }
+.comando code { font: 600 0.92rem var(--mono); color: var(--cor); }
+.comando span { font-size: 0.86rem; color: var(--muted); }
 .area-codigo textarea { display: block; width: 100%; border: 0; resize: none; padding: 14px 16px; background: var(--code-bg);
                         color: var(--code-fg); font: 1rem/1.65 var(--mono); tab-size: 4; }
 .rodape-editor { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin: 0; padding: 5px 16px;
@@ -341,6 +357,9 @@ body.com-teclado { padding-bottom: 104px; }          /* o fim do código não fi
 
 /* ---- tela estreita: uma coluna, a página rola ---- */
 @media (max-width: 900px) {
+  .categorias, .gaveta { display: none; }
+  .area-codigo { grid-template-columns: minmax(0, 1fr); }
+  .area-codigo > .CodeMirror, .area-codigo > textarea { grid-area: 1 / 1; }
   .layout { grid-template-columns: minmax(0, 1fr); }
   .painel { border-left: 0; border-top: 1px solid var(--line); }
   .area-codigo textarea, .area-codigo .CodeMirror { height: clamp(300px, 60dvh, 760px); }
