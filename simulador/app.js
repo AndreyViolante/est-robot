@@ -312,6 +312,9 @@ function reiniciar() {
   atualizarTudo();
 }
 
+// o desafio (ou a rodada da OBR) já teve resultado: Executar começa outra tentativa
+const acabou = () => !!((prova && prova.resultado) || (placar && placar.fim));
+
 function executarOuPausar() {
   if (!vm) return;
   if (estado === 'rodando') {
@@ -319,7 +322,7 @@ function executarOuPausar() {
     passoAPasso = false; motivoParada = null;
     if (audio) audio.suspend();
   } else {
-    if (estado === 'terminou' || estado === 'erro') reiniciar();
+    if (estado === 'terminou' || estado === 'erro' || acabou()) reiniciar();
     prepararAudio();
     estado = 'rodando';
     motivoParada = null;
@@ -331,7 +334,7 @@ function executarOuPausar() {
 function proximaLinha() {
   if (!vm || !marcas.length) return;
   if (estado !== 'pausado') mostrarAba('programa');
-  if (estado === 'terminou' || estado === 'erro') reiniciar();
+  if (estado === 'terminou' || estado === 'erro' || acabou()) reiniciar();
   passoAPasso = true;
   motivoParada = null;
   if (estado !== 'rodando') { prepararAudio(); estado = 'rodando'; }
@@ -394,8 +397,11 @@ function dimensionar() {
   const quadro = $('quadro');
   const larg = quadro.clientWidth || 600;
   const W = pista.largura + 2 * MARGEM, H = pista.altura + 2 * MARGEM;
-  // sobra lugar para os botões embaixo; com o painel da direita escondido, a pista pode crescer mais
-  const maxAlt = Math.max(260, window.innerHeight * (document.documentElement.classList.contains('sem-painel') ? 0.72 : 0.62));
+  // a pista cresce até onde a tela do robô, logo embaixo dela, ainda aparece sem rolar a página
+  const cima = e => e.getBoundingClientRect().top, palco = quadro.closest('.palco'), layout = palco.parentElement;
+  const acima = cima(layout) + window.scrollY + parseFloat(getComputedStyle(layout).paddingTop) + cima(quadro) - cima(palco);
+  const abaixo = quadro.parentElement.getBoundingClientRect().bottom - quadro.getBoundingClientRect().bottom;
+  const maxAlt = Math.max(220, window.innerHeight - acima - abaixo - 10);
   let s = larg / W;
   if (H * s > maxAlt) s = maxAlt / H;
   const alt = Math.round(H * s);
@@ -537,8 +543,6 @@ function linha(c, x1, y1, x2, y2, cor, larg, ponta = 'round') {
 function desenharRastro(c) {
   const r = robo.rastro;
   if (!$('rastro').checked || r.length < 2) return;
-  c.strokeStyle = 'rgba(34, 80, 255, 0.6)';
-  c.lineWidth = 0.45;
   c.lineCap = 'round';
   c.lineJoin = 'round';
   c.beginPath();
@@ -549,6 +553,11 @@ function desenharRastro(c) {
     novo = false;
   }
   if (!novo) c.lineTo(robo.x, robo.y);
+  c.strokeStyle = 'rgba(255, 255, 255, 0.85)';      // a borda clara deixa o caminho visível em cima da linha preta
+  c.lineWidth = 1;
+  c.stroke();
+  c.strokeStyle = '#2f6bff';
+  c.lineWidth = 0.5;
   c.stroke();
 }
 
@@ -1400,7 +1409,7 @@ function atualizarMotores() {
     if (!papel && !m.cmd) continue;
     const p = Math.round(m.pot);
     const w = Math.min(50, Math.abs(p) / 2), x = p >= 0 ? 50 : 50 - w;
-    html.push(`<div class="motor"><span><b>${l}</b> ${papel}</span><span class="barra"><i style="left:${x}%;width:${w}%"></i></span><span class="num">${p}</span></div>`);
+    html.push(`<div class="motor"><span><b>${l}</b> <span class="papel">${papel}</span></span><span class="barra"><i style="left:${x}%;width:${w}%"></i></span><span class="num">${p}</span></div>`);
   }
   $('motores').innerHTML = html.join('');
 }
@@ -1441,7 +1450,7 @@ function mostrarAba(nome, guardar = false) {
 function mostrarAbaVariaveis(sim) {
   if ($('abaVariaveis').hidden === !sim) return;
   $('abaVariaveis').hidden = !sim;
-  if (!sim && abaAtual === 'variaveis') mostrarAba('programa');
+  if (!sim && abaAtual === 'variaveis') mostrarAba($('abaPrograma').hidden ? 'sensores' : 'programa');
 }
 for (const b of document.querySelectorAll('.abas-painel [role="tab"]')) {
   b.addEventListener('click', () => mostrarAba(b.dataset.aba, true));
@@ -1479,10 +1488,31 @@ function montarFonte() {
   linhasMarcadas = [];
 }
 
+/* Dentro da página de programar, a linha que está rodando acende no editor dela (ESTLinhasDoSimulador). */
+let ultimoAviso = '';
+function avisarEditor() {
+  if (!document.documentElement.classList.contains('embutido')) return;
+  const linhas = {ativa: [], dentro: [], erro: []};
+  if (estado === 'erro' && vm.erro) linhas.erro.push(linhaDoPc(vm.erro.pc));
+  else if (estado === 'rodando' || estado === 'pausado') {
+    for (const th of vm.ativas()) linhas[th.esperandoThread ? 'dentro' : 'ativa'].push(linhaDoPc(th.pc));
+  }
+  const texto = JSON.stringify(linhas);
+  if (texto === ultimoAviso) return;
+  ultimoAviso = texto;
+  try { if (window.parent.ESTLinhasDoSimulador) window.parent.ESTLinhasDoSimulador(linhas); } catch (e) { /* outra origem */ }
+}
+/* A página de programar já mostra o código ao lado: a aba Programa sai (os pontos de parada ficam no editor dela). */
+function esconderFonte(sim) {
+  $('abaPrograma').hidden = sim;
+  if (sim && abaAtual === 'programa') mostrarAba('sensores');
+}
+
 let linhasMarcadas = [];
 function marcarLinhas() {
   const pre = $('fonte');
   if (!vm || !pre || pre.tagName !== 'PRE') return;
+  avisarEditor();
   for (const el of linhasMarcadas) el.classList.remove('ativa', 'dentro', 'erro');
   linhasMarcadas = [];
   const marcar = (n, classe) => {
@@ -1514,7 +1544,7 @@ function atualizarAvisos() {
 
 const TEXTO_ESTADO = {
   sem: 'Nenhum programa',
-  pronto: 'Pronto: arraste o robô para a largada e aperte Executar',
+  pronto: 'Pronto para executar',
   rodando: 'Executando',
   pausado: 'Pausado',
 };
@@ -1524,15 +1554,20 @@ function atualizarEstado() {
   bt.disabled = !vm;
   $('btProxima').disabled = !vm || !marcas.length;
   bt.textContent = {rodando: 'Pausar', pausado: 'Continuar', terminou: 'Executar de novo', erro: 'Executar de novo'}[estado] || 'Executar';
+  if (acabou() && estado !== 'rodando') bt.textContent = 'Executar de novo';
   const el = $('estado');
+  el.title = '';
   el.className = 'estado' + (estado === 'terminou' ? ' ok' : estado === 'erro' ? ' erro' : '');
-  if (erroCarga) el.textContent = `Este programa não pode ser simulado: ${erroCarga.message} (byte ${erroCarga.pc})`;
+  if (erroCarga) { el.textContent = `Este programa não pode ser simulado: ${erroCarga.message}`; el.title = `byte ${erroCarga.pc}`; }
   else if (prova && prova.resultado && estado !== 'rodando' && estado !== 'erro') {
     el.textContent = prova.resultado.ok ? 'Desafio cumprido!' : 'Desafio não cumprido';
     el.className = 'estado ' + (prova.resultado.ok ? 'ok' : 'erro');
   } else if (estado === 'terminou') el.textContent = `O programa terminou em ${num(tFim)} s`;
-  else if (estado === 'erro') el.textContent = `Erro na simulação: ${vm.erro.message} (byte ${vm.erro.pc})`;
-  else if (desafio && estado === 'pronto') el.textContent = 'Pronto: aperte Executar para tentar o desafio';
+  else if (estado === 'erro') {
+    const n = linhaDoPc(vm.erro.pc);
+    el.textContent = `Erro${n ? ` na linha ${n}` : ''}: ${vm.erro.message}`;
+    el.title = `byte ${vm.erro.pc}`;
+  }
   else if (estado === 'pausado' && motivoParada) {
     el.textContent = motivoParada.tipo === 'parada' ? `Ponto de parada: pausado na linha ${motivoParada.linha}`
       : `Pausado na linha ${motivoParada.linha}: aperte Próxima linha ou Continuar`;
@@ -1564,6 +1599,7 @@ function atualizarPainel() {
   marcarLinhas();
   atualizarStatusDesafio();
   atualizarOBR();
+  atualizarResultado();
   if (atualizarPainel.avisos !== robo.avisos.size) { atualizarPainel.avisos = robo.avisos.size; atualizarAvisos(); }
 }
 
@@ -1890,12 +1926,12 @@ function falhaDeProgresso(r) {
 
 function atualizarOBR() {
   const mostra = !!pista.obr && !desafio;
-  $('cartaoOBR').hidden = !mostra;
+  $('cartaoOBR').hidden = $('obrStatus').hidden = !mostra;
   if (!mostra) return;
   let pontos = '0', tempo = '5:00', conta = '', texto, classe = 'desafio-status';
   if (!placar) {
     texto = editandoOBR ? 'Montando a arena: aperte "Pronto" para correr.'
-      : pista.obr.erros.length ? 'A arena tem problemas: veja a lista embaixo da pista.' : 'Monte o percurso para correr.';
+      : pista.obr.erros.length ? 'A arena tem problemas: veja a lista em cima da pista.' : 'Monte o percurso para correr.';
   } else {
     const p = placar.pontos, resta = Math.max(0, EST.OBR.RODADA - tSim);
     pontos = String(placar.total);
@@ -2122,6 +2158,7 @@ function mostrarDesafio() {
   $('cartaoDesafio').hidden = !desafio;
   $('pista').disabled = !!desafio;
   $('btLargada').hidden = !!desafio || !!pista.obr;
+  $('desafioStatus').hidden = !desafio;
   if (!desafio) return;
   $('surpresaOpcoes').hidden = !desafio.surpresa;
   if (desafio.surpresa) {
@@ -2137,35 +2174,52 @@ function mostrarDesafio() {
   $('linkDesafio').hidden = true;
   $('desafioTitulo').textContent = desafio.titulo;
   $('desafioObjetivo').textContent = desafio.objetivo;
-  $('desafioDica').hidden = !desafio.dica;
-  $('desafioDica').textContent = desafio.dica ? `Dica: ${desafio.dica}` : '';
+  $('desafioDicaBloco').hidden = !desafio.dica;
+  if ($('desafioDica').textContent !== (desafio.dica || '')) {      // outro desafio: a dica volta fechada
+    $('desafioDica').textContent = desafio.dica || '';
+    $('desafioDicaBloco').open = false;
+  }
   atualizarStatusDesafio();
 }
 
+// o que está valendo, embaixo do estado; o resultado sai grande em cima da pista (atualizarResultado)
 function atualizarStatusDesafio() {
   if (!desafio || !prova) return;
-  const r = prova.resultado, proximo = proximoDesafio(desafio);
-  let texto, classe = 'desafio-status';
-  if (r && r.ok) {
-    texto = `Desafio cumprido em ${num(prova.tempo)} s!` + (proximo || desafio.surpresa ? '' : ' Você completou a trilha!')
-      + (desafio.surpresa ? ' Sorteie outra surpresa para continuar treinando.' : '');
-    classe += ' ok';
-  } else if (r) {
-    texto = `Ainda não: ${r.motivo}. Aperte Reiniciar e tente de novo.`;
-    classe += ' falhou';
-  } else if (estado === 'pronto') {
+  let texto = '';
+  if (prova.resultado) texto = '';
+  else if (estado === 'pronto') {
     const feito = guardadoDo(desafio);
-    texto = feito && feito.feito ? `Já cumprido (melhor tempo ${num(feito.tempo)} s). Aperte Executar para tentar de novo.`
-      : 'Aperte Executar para tentar.';
-  } else {
-    texto = prova.texto ? `Valendo: ${prova.texto}` : 'Valendo!';
-  }
+    if (feito && feito.feito) texto = `Já cumprido, melhor tempo ${num(feito.tempo)} s`;
+  } else texto = prova.texto ? `Valendo: ${prova.texto}` : 'Valendo!';
   const el = $('desafioStatus');
   if (el.textContent !== texto) el.textContent = texto;
-  el.className = classe;
-  $('cartaoDesafio').classList.toggle('cumprido', !!(r && r.ok));
-  $('btProximoDesafio').hidden = !(r && r.ok && proximo);
+  $('cartaoDesafio').classList.toggle('cumprido', !!(prova.resultado && prova.resultado.ok));
 }
+
+const maiuscula = s => s.charAt(0).toUpperCase() + s.slice(1).replace(/\.$/, '');
+function atualizarResultado() {
+  const caixa = $('resultado'), r = prova && prova.resultado;
+  let titulo = '', texto = '', ok = false;
+  if (desafio && r) {
+    const proximo = proximoDesafio(desafio);
+    ok = r.ok;
+    titulo = ok ? 'Desafio cumprido!' : 'Ainda não';
+    texto = ok ? `Em ${num(prova.tempo)} s.` + (proximo || desafio.surpresa ? '' : ' Você completou a trilha!') : maiuscula(r.motivo) + '.';
+    $('btProximoDesafio').hidden = !(ok && proximo);
+  } else if (!desafio && placar && placar.fim) {
+    ok = !!placar.pontos.chegada;
+    titulo = `Fim da rodada: ${placar.total} pontos`;
+    texto = maiuscula(placar.fim.motivo) + '.';
+    $('btProximoDesafio').hidden = true;
+  }
+  if (titulo && ($('resultadoTitulo').textContent !== titulo || $('resultadoTexto').textContent !== texto)) {
+    $('resultadoTitulo').textContent = titulo;
+    $('resultadoTexto').textContent = texto;
+  }
+  caixa.className = `resultado ${ok ? 'ok' : 'falhou'}`;
+  caixa.hidden = !titulo || estado === 'rodando';
+}
+$('btTentarDeNovo').addEventListener('click', () => { reiniciar(); $('btExecutar').focus(); });
 
 // faixas onde parar, marcos para passar (o número fica verde quando o robô passa) e o contorno da largada
 function desenharDesafio(c) {
@@ -2179,7 +2233,12 @@ function desenharDesafio(c) {
     c.strokeStyle = '#2250ff';
     c.lineWidth = 0.35;
     c.strokeRect(z.x, z.y, z.w, z.h);
-    if (z.rotulo) { c.fillStyle = '#2250ff'; c.textBaseline = 'bottom'; c.fillText(z.rotulo, z.x + z.w / 2, z.y - 0.8); }
+    if (z.rotulo) {                       // pelo menos 13 px na tela, em qualquer tamanho de pista
+      c.font = `600 ${Math.max(3, 13 * (window.devicePixelRatio || 1) / vista.escala)}px "Segoe UI", system-ui, sans-serif`;
+      c.fillStyle = '#2250ff';
+      c.textBaseline = 'bottom';
+      c.fillText(z.rotulo, z.x + z.w / 2, z.y - 0.8);
+    }
   }
   if (desafio.marcos) {
     const seq = (prova && prova.seq) || 0, feitos = prova && prova.marcos ? prova.marcos[seq] : 0;
@@ -2321,39 +2380,81 @@ function montarSeletorPista() {
   montarOnde();
 }
 
-/* O seletor "Pista ou desafio": as pistas (de treino, da arena da OBR e as feitas pelo aluno), os desafios e as
-   trilhas dos extras, cada grupo com o seu título. Os seletores #pista e #desafio continuam guardando o estado. */
+/* O seletor da pista: as de treino, as da arena da OBR, as feitas pelo aluno e o treino livre das trilhas dos extras.
+   Num desafio, ele diz qual é (a primeira opção); escolher uma pista sai do desafio. Os desafios ficam na janela da
+   trilha. Os seletores #pista e #desafio continuam guardando o estado. */
 function montarOnde() {
-  const opcao = (valor, texto, trancado) => `<option value="${valor}"${trancado ? ' disabled' : ''}>${escapar(texto)}</option>`;
+  const opcao = (valor, texto) => `<option value="${valor}">${escapar(texto)}</option>`;
   const pistas = [...$('pista').options].filter(o => o.value !== 'desafio');
   const daTrilha = id => trilhasExtras.some(t => t.id === id);
   const feitas = [MINHA, MINHA_OBR];
+  const lista = quais => pistas.filter(quais).map(o => opcao('p:' + o.value, o.textContent));
   const grupos = [
-    ['Pistas para treinar', pistas.filter(o => !ehOBR(o.value) && !feitas.includes(o.value) && !daTrilha(o.value))
-      .map(o => opcao('p:' + o.value, o.textContent))],
-    ['Arena da OBR', pistas.filter(o => ehOBR(o.value) && !feitas.includes(o.value)).map(o => opcao('p:' + o.value, o.textContent))],
-    ['Feitas por você', pistas.filter(o => feitas.includes(o.value)).map(o => opcao('p:' + o.value, o.textContent))],
-    ['Desafios', [...$('desafio').children].filter(o => o.tagName === 'OPTION' && o.value)
-      .map(o => opcao('d:' + o.value, o.textContent, o.disabled))],
-    ...[...$('desafio').querySelectorAll('optgroup')].map(g => {
-      const t = trilhasExtras.find(x => x.titulo === g.label);
-      const treino = t && pistas.some(o => o.value === t.id) ? [opcao('p:' + t.id, 'Treino livre')] : [];
-      return [g.label, [...treino, ...[...g.querySelectorAll('option')].map(o => opcao('d:' + o.value, o.textContent, o.disabled))]];
-    }),
+    ['Pistas para treinar', lista(o => !ehOBR(o.value) && !feitas.includes(o.value) && !daTrilha(o.value))],
+    ['Arena da OBR', lista(o => ehOBR(o.value) && !feitas.includes(o.value))],
+    ['Feitas por você', lista(o => feitas.includes(o.value))],
+    ...trilhasExtras.map(t => [t.titulo, pistas.some(o => o.value === t.id) ? [opcao('p:' + t.id, 'Treino livre')] : []]),
   ];
-  $('onde').innerHTML = grupos.filter(([, itens]) => itens.length)
-    .map(([rotulo, itens]) => `<optgroup label="${escapar(rotulo)}">${itens.join('')}</optgroup>`).join('');
+  $('onde').innerHTML = (desafio ? opcao('d:' + idDoDesafio(), 'Pista do desafio') : '')
+    + grupos.filter(([, itens]) => itens.length)
+      .map(([rotulo, itens]) => `<optgroup label="${escapar(rotulo)}">${itens.join('')}</optgroup>`).join('');
   marcarOnde();
+  montarTrilha();
 }
+const idDoDesafio = () => (desafio.surpresa ? 'surpresa' : desafio.id);
 function marcarOnde() {
-  $('onde').value = desafio ? 'd:' + (desafio.surpresa ? 'surpresa' : desafio.id) : 'p:' + pista.id;
+  $('onde').value = desafio ? 'd:' + idDoDesafio() : 'p:' + pista.id;
 }
 $('onde').addEventListener('change', ev => {
   const valor = ev.target.value, id = valor.slice(2);
-  if (valor.startsWith('d:')) entrarDesafio(id);
-  else if (desafio) { sairDesafio(); if (pista.id !== id) trocarPista(id); }
+  if (valor.startsWith('d:')) return;
+  if (desafio) { sairDesafio(); if (pista.id !== id) trocarPista(id); }
   else trocarPista(id);
-  marcarOnde();                    // se não deu para entrar, volta a mostrar onde está
+  marcarOnde();
+});
+
+/* A trilha de desafios: uma linha como a da pista, com uma parada por desafio. Mostra os cumpridos, o próximo e, nos
+   trancados, o que falta para abrir. */
+function montarTrilha() {
+  const feitos = EST.DESAFIOS.filter(d => cumprido(d.id)).length, total = EST.DESAFIOS.length;
+  $('contaTrilha').textContent = `${feitos}/${total}`;
+  $('contaTrilha').title = `${feitos} de ${total} cumpridos`;
+  $('resumoTrilha').textContent = feitos === total ? 'Trilha completa!' : `${feitos} de ${total} cumpridos`;
+  const atual = desafio ? idDoDesafio() : '';
+  const parada = ({id, marca, titulo, livre, feito, detalhe}) => {
+    const classe = ['parada', feito ? 'feita' : livre ? 'aberta' : 'trancada', id === atual ? 'atual' : ''].join(' ');
+    return `<li class="${classe}"><button type="button" data-desafio="${escapar(id)}"${livre ? '' : ' disabled'}`
+      + `${id === atual ? ' aria-current="step"' : ''}><span class="marco" aria-hidden="true">${feito ? '✓' : marca}</span>`
+      + `<span class="nome">${escapar(titulo)}</span><span class="detalhe">${escapar(detalhe)}</span></button></li>`;
+  };
+  const daLista = lista => lista.map((d, i) => {
+    const livre = liberadoNa(lista, i), g = salvo.desafios[d.id], antes = d.depois ? lista.findIndex(q => q.id === d.depois) : i - 1;
+    return parada({id: d.id, marca: i + 1, titulo: d.titulo, livre, feito: cumprido(d.id),
+                   detalhe: cumprido(d.id) ? (Number.isFinite(g.tempo) ? `cumprido, melhor tempo ${num(g.tempo)} s` : 'cumprido')
+                     : livre ? 'aberto' : `abre depois do ${antes + 1}`});
+  }).join('');
+  const n = surpresasCumpridas();
+  $('listaTrilha').innerHTML = `<ol class="paradas">${daLista(EST.DESAFIOS)}`
+    + parada({id: 'surpresa', marca: '?', titulo: 'Surpresa: tarefa sorteada na arena da OBR', livre: surpresaLiberada(), feito: false,
+              detalhe: surpresaLiberada() ? (n ? `${n} ${n === 1 ? 'cumprida' : 'cumpridas'}` : 'aberto')
+                : `abre depois do ${EST.DESAFIOS.findIndex(d => d.id === 'obr') + 1}`}) + '</ol>'
+    + trilhasExtras.map(t => `<h3>${escapar(t.titulo)}</h3><ol class="paradas">${daLista(t.desafios)}</ol>`).join('');
+}
+$('btTrilha').addEventListener('click', () => {
+  montarTrilha();
+  $('janelaTrilha').showModal();
+  // começa no desafio aberto agora ou no próximo a cumprir
+  const alvo = $('listaTrilha').querySelector('.atual button') || $('listaTrilha').querySelector('.aberta button');
+  if (alvo) { alvo.focus(); alvo.scrollIntoView({block: 'nearest'}); }
+});
+$('btFecharTrilha').addEventListener('click', () => $('janelaTrilha').close());
+$('janelaTrilha').addEventListener('click', ev => {
+  if (ev.target === $('janelaTrilha')) { $('janelaTrilha').close(); return; }        // clicou fora
+  const bt = ev.target.closest('button[data-desafio]');
+  if (!bt) return;
+  $('janelaTrilha').close();
+  entrarDesafio(bt.dataset.desafio);
+  $('btExecutar').focus();
 });
 montarSeletorPista();
 
@@ -2378,12 +2479,15 @@ function tipoDeVideo() {
   return (window.MediaRecorder && TIPOS_VIDEO.find(t => MediaRecorder.isTypeSupported(t))) || '';
 }
 function textoGravando() {
-  const s = Math.floor((performance.now() - gravacao.inicio) / 1000);
-  $('btGravar').textContent = `Parar e baixar (${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')})`;
+  const s = gravacao.inicio === null ? 0 : Math.floor((performance.now() - gravacao.inicio) / 1000);
+  $('btPararVideo').textContent = gravacao.parando ? 'Salvando o vídeo…'
+    : gravacao.inicio === null ? 'Preparando o vídeo…' : `Parar e baixar (${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')})`;
+  $('btPararVideo').disabled = gravacao.parando || gravacao.inicio === null;
   if (s >= VIDEO_MAXIMO) pararVideo();
 }
 function gravarVideo() {
   const tipo = tipoDeVideo();
+  if (gravacao) return;
   if (!tipo || !cena.captureStream) {
     $('estado').textContent = 'Este navegador não grava vídeo da pista: use o Chrome ou o Edge.';
     return;
@@ -2391,8 +2495,19 @@ function gravarVideo() {
   const fluxo = cena.captureStream(30), pedacos = [];
   const gravador = new MediaRecorder(fluxo, {mimeType: tipo, videoBitsPerSecond: 2500000});
   gravador.ondataavailable = ev => { if (ev.data.size) pedacos.push(ev.data); };
-  gravador.onstop = () => {
+  // a primeira gravação demora uns 2 s para começar de verdade; parar antes do 'start' dava um arquivo vazio
+  gravador.onstart = () => { if (gravacao) { gravacao.inicio = performance.now(); textoGravando(); } };
+  const encerrar = () => {
+    if (gravacao) clearInterval(gravacao.relogio);
+    gravacao = null;
     fluxo.getTracks().forEach(t => t.stop());
+    $('btPararVideo').hidden = true;
+    $('btGravar').disabled = false;
+  };
+  gravador.onerror = () => { encerrar(); $('estado').textContent = 'Não consegui gravar o vídeo. Tente de novo.'; };
+  gravador.onstop = () => {
+    encerrar();
+    if (!pedacos.length) { $('estado').textContent = 'O vídeo saiu vazio. Grave de novo.'; return; }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(pedacos, {type: tipo.split(';')[0]}));
     const nome = String((P && P.nome) || 'simulador').replace(/\.py$/, '').replace(/[^\w-]+/g, '_');
@@ -2402,20 +2517,21 @@ function gravarVideo() {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   };
+  gravacao = {gravador, inicio: null, parando: false, relogio: setInterval(textoGravando, 500)};
   gravador.start(1000);
-  gravacao = {gravador, inicio: performance.now(), relogio: setInterval(textoGravando, 500)};
-  $('btGravar').setAttribute('aria-pressed', 'true');
+  $('btGravar').disabled = true;
+  $('btPararVideo').hidden = false;
   textoGravando();
 }
 function pararVideo() {
-  if (!gravacao) return;
-  clearInterval(gravacao.relogio);
+  if (!gravacao || gravacao.parando || gravacao.inicio === null) return;
+  gravacao.parando = true;
+  $('btPararVideo').textContent = 'Salvando o vídeo…';
+  $('btPararVideo').disabled = true;
   gravacao.gravador.stop();
-  gravacao = null;
-  $('btGravar').setAttribute('aria-pressed', 'false');
-  $('btGravar').textContent = 'Gravar vídeo';
 }
-$('btGravar').addEventListener('click', () => (gravacao ? pararVideo() : gravarVideo()));
+$('btGravar').addEventListener('click', gravarVideo);
+$('btPararVideo').addEventListener('click', pararVideo);
 if (!tipoDeVideo()) $('btGravar').hidden = true;           // navegador sem gravação: o botão nem aparece
 
 // ---------------------------------------------------------------- menu Opções
@@ -2444,7 +2560,9 @@ EST.app = {robo, pista: () => pista, pistaGuardada: () => PISTA_DO_COMECO, troca
            falhaDeProgresso: largada => falhaDeProgresso({largada}),
            // fim de uma rodada dos extras: o robô para onde está
            pausar: () => { if (estado === 'rodando') { estado = 'pausado'; if (audio) audio.suspend(); } silenciar(); atualizarTudo(); },
-           rodando: () => estado === 'rodando'};
+           rodando: () => estado === 'rodando',
+           // para a página de programar, com o código dela ao lado:
+           esconderFonte, alternarParada, paradas: () => [...paradas], linhasComCodigo: () => [...linhasComCodigo]};
 /* Uma trilha de desafios a mais: {id, titulo, desafios: [{id, titulo, objetivo, dica, pista, largada, limite,
    verificar, ...}]}, como os de desafios.js. Se a página abriu num desafio dela (da última vez, ou pelo link de um
    programa), entra nele agora. Devolve true quando entrou. */
@@ -2613,7 +2731,8 @@ lerCores();
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { lerCores(); desenharLcd(true); desenharGraficos(true); });
 mostrarPrograma();
 montarMedidas();
-new ResizeObserver(dimensionar).observe($('quadro'));
+const observador = new ResizeObserver(dimensionar);
+for (const el of [$('quadro'), ...document.querySelectorAll('.comandos, #cartaoDesafio, #cartaoOBR, .ferramentas-pista, .vista-barra, #botoes, #btToque')]) observador.observe(el);
 window.addEventListener('resize', dimensionar);
 montarSeletorDesafio();
 // o desafio que a página abre: o do link do programa (página de programar) ou o da última vez

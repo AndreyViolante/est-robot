@@ -239,6 +239,7 @@ function criarEditor(caixa, somenteLeitura = false) {
       if (/(^|[^\w])\w{2,}$/.test(antes) && !/(^|[^\w])\d+$/.test(antes)) c.showHint(OPCOES_DAS_SUGESTOES);
     });
   }
+  let acesas = [], comParada = [];      // o que o simulador acendeu e os pontos de parada
   let marcada = null;
   const limparErro = () => {
     if (marcada === null) return;
@@ -261,6 +262,28 @@ function criarEditor(caixa, somenteLeitura = false) {
       cm.focus();
     },
     limparErro,
+    /** Acende as linhas que o simulador está rodando (as de dentro de um laço, mais fracas). */
+    acender: ({ativa = [], dentro = [], erro = []}) => {
+      for (const [l, onde, classe] of acesas) cm.removeLineClass(l, onde, classe);
+      acesas = [];
+      for (const [lista, classe] of [[dentro, 'linha-dentro'], [ativa, 'linha-rodando'], [erro, 'linha-erro']]) {
+        for (const n of lista) {
+          const l = n >= 1 && cm.getLineHandle(n - 1);
+          if (l) { cm.addLineClass(l, 'background', classe); acesas.push([l, 'background', classe]); }
+        }
+      }
+      const n = erro[0] || ativa[0];
+      if (!n || n > cm.lineCount() || cm.hasFocus()) return;
+      const {top, clientHeight} = cm.getScrollInfo(), y = cm.heightAtLine(n - 1, 'local');
+      if (y < top || y > top + clientHeight - 40) cm.scrollIntoView({line: n - 1, ch: 0}, clientHeight / 3);
+    },
+    /** Marca as linhas com ponto de parada do simulador. */
+    marcarParadas: lista => {
+      for (const l of comParada) cm.removeLineClass(l, 'gutter', 'linha-parada');
+      comParada = lista.map(n => cm.getLineHandle(n - 1)).filter(Boolean);
+      for (const l of comParada) cm.addLineClass(l, 'gutter', 'linha-parada');
+    },
+    aoClicarNumero: f => cm.on('gutterClick', (c, i) => f(i + 1)),
     irPara: n => {                      // leva o cursor para a linha (de um aviso), sem marcar como erro
       const i = Math.min(Math.max(n - 1, 0), cm.lineCount() - 1);
       cm.scrollIntoView({line: i, ch: 0}, 80);
@@ -504,6 +527,7 @@ quadro.addEventListener('load', () => {
   if (!doc || quadro.src === 'about:blank') return;
   for (const a of doc.querySelectorAll('a[href]')) a.target = '_top';     // links do simulador abrem fora do quadro
   quadro.focus();
+  ligarAoSimulador();
   if (rodarAoAbrir) rodarNoSimulador();
 });
 
@@ -535,6 +559,7 @@ function arrumarSimulador() {
   $('btAmpliarSim').hidden = !janelaLarga.matches || raiz.classList.contains('tela-cheia');
   $('btAmpliarSim').textContent = raiz.classList.contains('sim-amplo') ? 'Pôr ao lado do código' : 'Ampliar';
   $('btAmpliarSim').setAttribute('aria-pressed', String(raiz.classList.contains('sim-amplo')));
+  if (simulado) ligarAoSimulador();
   arrumarEditor();
 }
 janelaLarga.addEventListener('change', arrumarSimulador);
@@ -542,9 +567,48 @@ $('btAmpliarSim').addEventListener('click', () => {
   document.documentElement.classList.toggle('sim-amplo');
   arrumarSimulador();
 });
-/** O programa mudou com o simulador ao lado: ele ainda roda o de antes. */
+/* O que o simulador está rodando: {fonte, modo, nome}. Enquanto for o mesmo programa do editor, a linha que está
+   rodando acende nele e o botão azul é o Executar do simulador; se o programa mudou, volta a ser o Simular. */
+let simulado = null;
+const simuladorIgual = () => !!simulado && !$('sim').hidden && simulado.modo === modo && simulado.fonte === fonteAtual();
+function appDoSimulador() {
+  try { return quadro.contentWindow.EST && quadro.contentWindow.EST.app; } catch (e) { return null; }
+}
+function ligarAoSimulador() {
+  const igual = simuladorIgual(), app = simulado && appDoSimulador(), noPython = igual && modo === 'python' && simAoLado();
+  document.documentElement.classList.toggle('sim-igual', igual);
+  document.documentElement.classList.toggle('sim-pausa', noPython && !!editor.aoClicarNumero);
+  if (simulado) $('simTitulo').textContent = igual ? simulado.nome : 'O programa mudou: aperte Simular de novo';
+  if (app) {
+    quadro.contentDocument.documentElement.classList.toggle('antigo', !igual);
+    app.esconderFonte(!!editor.acender && simulado.modo === 'python' && modo === 'python' && simAoLado());
+  }
+  if (editor.marcarParadas) editor.marcarParadas(noPython && app ? app.paradas() : []);
+  if (igual) globalThis.ESTLinhasDoSimulador(ultimasLinhas); else apagarLinhas();
+}
+function apagarLinhas() {
+  if (editor.acender) editor.acender({});
+  if (blocos) blocos.acenderLinha(0);
+}
+let ultimasLinhas = {ativa: [], dentro: [], erro: []};
+globalThis.ESTLinhasDoSimulador = linhas => {      // chamada pelo simulador (app.js, avisarEditor)
+  ultimasLinhas = linhas;
+  if (!simuladorIgual()) return;
+  if (modo === 'blocos') blocos.acenderLinha(linhas.erro[0] || linhas.ativa[0] || 0);
+  else if (editor.acender) editor.acender(linhas);
+};
+// clicar no número de uma linha: o programa pausa nela, no simulador ao lado
+if (editor.aoClicarNumero) {
+  editor.aoClicarNumero(n => {
+    const app = appDoSimulador();
+    if (!app || !simAoLado() || !simuladorIgual() || !app.linhasComCodigo().includes(n)) return;
+    app.alternarParada(n);
+    editor.marcarParadas(app.paradas());
+  });
+}
+/** O programa do editor mudou (ou voltou a ser o que está no simulador). */
 function simuladorAntigo() {
-  if (!$('sim').hidden) $('simTitulo').textContent = 'O programa mudou: aperte Simular de novo';
+  if (simulado) ligarAoSimulador();
 }
 
 let desafioDoLink = null;        // {desafio, semente}: o simulador abre nele, na primeira vez depois do link
@@ -553,8 +617,10 @@ function abrirSimulador(r, {rodar = true} = {}) {
                         variaveis: r.variaveis, avisos: avisosEmTexto(r), ...(desafioDoLink || {})};
   desafioDoLink = null;
   mostrarTeclado(false);
-  $('simTitulo').textContent = r.nome;
+  apagarLinhas();
+  ultimasLinhas = {ativa: [], dentro: [], erro: []};
   $('sim').hidden = false;
+  simulado = {fonte: r.fonte, modo: r.modo, nome: r.nome};
   arrumarSimulador();
   rodarAoAbrir = rodar;
   quadro.src = `simulador/index.html?${Date.now()}`;     // carrega de novo: o programa.js lê o ESTPROGRAMA
@@ -562,6 +628,8 @@ function abrirSimulador(r, {rodar = true} = {}) {
 
 function fecharSimulador() {
   $('sim').hidden = true;
+  ligarAoSimulador();
+  simulado = null;
   document.documentElement.classList.remove('sim-amplo');
   arrumarSimulador();
   quadro.src = 'about:blank';                             // para a simulação e o som
@@ -1188,8 +1256,8 @@ function abrirBlocos() {
     espelho = espelho || criarEditor($('pythonBlocos'), true);
     $('blockly').innerHTML = '<p class="carregando">Carregando os blocos…</p>';
     abrindo = globalThis.ESTBlocos.criar($('blockly'), codigo => {
-      if (codigo !== espelho.valor()) simuladorAntigo();
       espelho.trocar(codigo);
+      simuladorAntigo();
       if (blocos && modo === 'blocos') versaoEnquantoEscreve();
     }).then(api => { blocos = api; });
     abrindo.catch(e => {
@@ -1210,11 +1278,13 @@ async function trocarModo(novo) {
     $(area).hidden = m !== novo;
   }
   salvar();
+  simuladorAntigo();
   if (novo === 'python') { editor.atualizar(); return; }
   try {
     await abrirBlocos();
     espelho.atualizar();
     blocos.redimensionar();
+    simuladorAntigo();
   } catch (e) { /* a mensagem já está na área de blocos */ }
 }
 $('abaPython').addEventListener('click', () => trocarModo('python'));

@@ -52,34 +52,34 @@ html, body { margin: 0; }
 /* modo projetor: o que é em rem cresce junto; a coluna da direita fica mais larga para caber */
 html.projetor { font-size: 125%; }
 html.projetor body { font-size: 19px; }
-html.projetor .layout { grid-template-columns: minmax(0, 1fr) minmax(380px, 520px); }
+@media (min-width: 901px) { html.projetor .layout { grid-template-columns: minmax(0, 1fr) minmax(380px, 520px); } }
 body { background: var(--bg); color: var(--fg); font: 400 15px/1.5 var(--body); }
 button, select, input { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--led-azul); outline-offset: 2px; border-radius: 4px; }
 [hidden] { display: none !important; }
 
 /* ---- topo ---- */
-.topo { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap;
-        padding: 12px clamp(16px, 3vw, 28px); border-bottom: 1px solid var(--line); }
-.marca { display: flex; align-items: center; gap: 10px; font: 600 0.95rem var(--mono); color: inherit; text-decoration: none; }
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; min-height: 48px;
+        padding: 8px clamp(16px, 3vw, 28px); background: #14161b; color: #fff; }
+.topo :focus-visible { outline-color: #9db4ff; }
+.topo .campo { color: #c9cedb; }
+.marca { display: flex; align-items: center; gap: 9px; font: 700 1.1rem var(--placa); color: inherit; text-decoration: none; }
 .marca:hover { text-decoration: underline; text-underline-offset: 4px; }
-.marca b { color: var(--led-azul); }
+.marca b { font-weight: 400; color: #c9cedb; }
+.topo .led.azul { background: #6187ff; } .topo .led.roxo { background: #a57dff; } .topo .led.vermelho { background: #ff6064; }
 .leds { display: inline-flex; gap: 5px; }
 .led { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 .led.azul { background: var(--led-azul); } .led.roxo { background: var(--led-roxo); } .led.vermelho { background: var(--led-vermelho); }
-.arquivo { font: 0.85rem var(--mono); color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
-.arquivo strong { color: var(--fg); }
+.arquivo { font: 0.85rem var(--mono); color: #b4bac8; min-width: 0; overflow-wrap: anywhere; }
+.arquivo strong { color: #fff; }
 /* dentro da página de programar, a barra dela já diz o programa: o topo do simulador sai */
 html.embutido .topo { display: none; }
 /* e, ao lado do código, os controles ficam mais juntos para a pista aparecer inteira */
 html.embutido .layout { padding: 10px 14px 8px; }
 html.embutido .palco { gap: 10px; }
-html.embutido .comandos { gap: 6px 8px; }
-@media (min-width: 601px) and (max-width: 900px) {
-  html.embutido .comandos .bt { padding: 5px 11px; }
-  html.embutido .rotulo-vel { display: none; }
-  html.embutido .bt.principal { min-width: 6em; }
-}
+html.embutido .rodape { display: none; }
+/* o programa mudou no editor: quem manda agora é o Simular da página, e o Executar daqui deixa de ser o azul */
+html.antigo .bt.principal { background: var(--panel); border-color: var(--line); color: var(--fg); }
 
 /* ---- layout ---- */
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); gap: 20px;
@@ -90,8 +90,9 @@ html.embutido .comandos { gap: 6px 8px; }
   .palco { position: sticky; top: 8px; }          /* a pista fica à vista ao rolar o painel */
 }
 @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
-.comandos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.comandos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .comandos-fim { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+.velocidade { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 4px; }
 
 /* menu Opções: som, ruído, projetor, progresso e o que é do professor */
 .menu-opcoes { position: relative; display: inline-flex; }
@@ -110,10 +111,16 @@ html.embutido .comandos { gap: 6px 8px; }
 .menu .separador { display: block; height: 1px; background: var(--line); margin: 4px 6px; }
 .menu .grupo { display: block; padding: 6px 10px 2px; font-size: 0.78rem; color: var(--muted); }
 
-/* onde o programa roda: um seletor só, com os grupos (pistas, arena da OBR, desafios) */
-.onde-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.campo.onde { color: var(--fg); font-weight: 600; flex: 0 1 auto; min-width: 0; }
-.campo.onde select { min-width: min(22em, 100%); max-width: 100%; font-weight: 400; padding: 5px 8px; }
+/* onde o programa roda: a pista ou a trilha de desafios */
+.onde-linha { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 20em; }
+.campo.onde { color: var(--fg); font-weight: 600; flex: 0 1 19em; min-width: 0; }
+.campo.onde select { flex: 1; min-width: 0; width: 100%; font-weight: 400; padding: 6px 8px; }
+.conta { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+html.projetor .onde-linha { order: 2; flex-basis: 100%; }
+@media (max-width: 1260px) {                      /* sem lugar numa linha: a pista e os desafios descem juntos */
+  .onde-linha { order: 2; flex-basis: 100%; }
+  .campo.onde { flex: 1 1 auto; }
+}
 .bt { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 6px; cursor: pointer;
       border: 1px solid var(--line); background: var(--panel); font: 600 0.98rem var(--placa); }
 .bt:hover:not(:disabled) { border-color: var(--fg); }
@@ -124,16 +131,35 @@ html.embutido .comandos { gap: 6px 8px; }
 .campo { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--muted); }
 .campo select { color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
 .marcar { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; cursor: pointer; }
-.relogio { font: 600 0.95rem var(--mono); font-variant-numeric: tabular-nums; min-width: 6ch; }
+.relogio { position: absolute; top: 8px; left: 8px; padding: 2px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel);
+           font: 600 0.95rem/1.5 var(--mono); font-variant-numeric: tabular-nums; pointer-events: none; }
 .estado { font-size: 0.9rem; color: var(--muted); }
 .estado.ok { color: var(--ok); } .estado.erro { color: var(--erro); font-weight: 600; }
 
 /* a pista e a barra de como ver (seguir o robô, rastro), numa peça só */
 .vista { border: 1px solid var(--line); border-radius: 5px; overflow: hidden; background: var(--panel); }
 .quadro { position: relative; background: var(--mesa); overflow: hidden; touch-action: none; }
-.vista-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 6px 12px;
-               border-top: 1px solid var(--line); }
-.vista-barra .estado { margin-left: auto; text-align: right; }
+/* a faixa do robô: a tela, o que ele está fazendo e os motores, sempre junto da pista */
+.vista-barra { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(150px, 210px) auto; align-items: center; gap: 6px 16px;
+               padding: 8px 12px; border-top: 1px solid var(--line); }
+.fazendo { display: grid; gap: 1px; min-width: 0; }
+.fazendo > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.fazendo .estado { font-weight: 600; color: var(--fg); }
+.fazendo .estado.ok { color: var(--ok); } .fazendo .estado.erro { color: var(--erro); }
+.fazendo .luz-som { display: flex; }
+/* o resultado do desafio ou da rodada, em cima da pista */
+.resultado { position: absolute; inset: auto 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+             gap: 8px 20px; padding: 12px 16px; background: #a3242a; color: #fff; }
+.resultado.ok { background: #1d7f4e; }
+.resultado-texto { display: grid; min-width: 0; flex: 1 1 14em; }
+.resultado strong { font: 700 1.6rem/1.15 var(--placa); }
+.resultado-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.resultado .bt { background: transparent; border-color: rgba(255, 255, 255, 0.7); color: #fff; }
+.resultado .bt:hover { border-color: #fff; background: rgba(255, 255, 255, 0.14); }
+.resultado .bt:not([hidden]):first-child, .resultado .bt[hidden] + .bt { background: #fff; border-color: #fff; color: #14161b; }
+.resultado :focus-visible { outline-color: #fff; }
+.bt.gravando { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: #c4252b; border-color: #c4252b; color: #fff; font-variant-numeric: tabular-nums; }
+.bt.gravando:disabled { opacity: 1; background: #545c6b; border-color: #545c6b; }
 /* aproximar a pista: botões no canto (no celular também dá com dois dedos) */
 .zoom { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 4px; }
 .zoom button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel);
@@ -143,17 +169,19 @@ html.embutido .comandos { gap: 6px 8px; }
 .quadro canvas.pega { cursor: grab; } .quadro canvas.girar { cursor: crosshair; } .quadro canvas.arrastando { cursor: grabbing; }
 .quadro canvas.desenhar { cursor: crosshair; } .quadro canvas.apagar { cursor: pointer; }
 /* trilha de desafios */
-.desafio { display: grid; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--led-azul);
-           border-radius: 8px; padding: 10px 14px; }
+.desafio { display: grid; gap: 2px; border-left: 4px solid var(--led-azul); padding: 2px 0 2px 12px; }
 .desafio.cumprido { border-left-color: var(--ok); }
-.desafio-topo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px;
-                font-size: 0.85rem; color: var(--muted); }
-.desafio h2 { margin: 0; font-size: 1.05rem; }
+.desafio-topo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.desafio h2 { margin: 0; font: 700 1.15rem var(--placa); }
 .desafio p { margin: 0; }
-.desafio-status { font-weight: 600; }
-.desafio-status.ok { color: var(--ok); font-size: 1.05rem; }
+.desafio-num { font-size: 0.85rem; color: var(--muted); }
+.desafio-acoes { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+.surpresa-opcoes { display: inline-flex; align-items: center; gap: 8px; }
+.desafio-dica { font-size: 0.9rem; color: var(--muted); }
+.desafio-dica summary { cursor: pointer; width: max-content; }
+.desafio-status { font-size: 0.88rem; color: var(--muted); }
+.desafio-status.ok { color: var(--ok); }
 .desafio-status.falhou { color: var(--erro); }
-.desafio-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
 #linkDesafio input.link { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 6px 8px;
                           font: 0.8rem var(--mono); color: var(--fg); background: var(--panel);
                           border: 1px solid var(--line); border-radius: 4px; }
@@ -182,8 +210,8 @@ html.embutido .comandos { gap: 6px 8px; }
 
 /* arena da OBR: cartão da rodada e editor do percurso */
 .desafio.obr { border-left-color: #e8792b; }
-.desafio.obr h2 { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
-.obr-conta { font-size: 0.88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.desafio.obr h2, .obr-tempo { font: 700 1.3rem var(--placa); font-variant-numeric: tabular-nums; }
+.obr-conta { min-height: 1.5em; font-size: 0.88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .escolhido-obr { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 4px 10px;
                  border-radius: 10px; background: color-mix(in srgb, #e8792b 12%, transparent); }
 .erros-obr { flex-basis: 100%; margin: 0; font-size: 0.86rem; color: var(--erro); }
@@ -192,10 +220,12 @@ html.embutido .comandos { gap: 6px 8px; }
 .dica summary { cursor: pointer; width: max-content; }
 .dica p { margin: 4px 0 0; }
 /* painel da direita recolhido: a pista ocupa a largura toda */
-.cartao-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.cartao-topo h2 { margin: 0; }
-html.sem-painel .layout { grid-template-columns: minmax(0, 1fr); }
-html.sem-painel .painel { display: none; }
+@media (min-width: 901px) {
+  html.sem-painel .layout { grid-template-columns: minmax(0, 1fr); }
+  html.sem-painel .painel { display: none; }
+}
+@media (max-width: 900px) { #btMostrarPainel, .esconder { display: none !important; } }
+.abas-painel .abas .esconder { margin-left: auto; font-weight: 400; }
 .avisos { border-left: 4px solid var(--alerta); background: var(--panel); padding: 8px 12px; border-radius: 6px; font-size: 0.9rem; }
 .avisos p { margin: 4px 0; }
 
@@ -206,23 +236,23 @@ html.sem-painel .painel { display: none; }
 .cartao summary { cursor: pointer; margin: 0; }
 details.cartao[open] summary { margin-bottom: 8px; }
 
-.lcd-moldura { background: var(--lcd-edge); padding: 8px; border-radius: 8px; max-width: 300px; margin: 0 auto; }
+.lcd-moldura { background: var(--lcd-edge); padding: 5px; border-radius: 6px; width: 168px; }
 #lcd { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; image-rendering: pixelated; border-radius: 3px; background: var(--lcd-bg); }
-.luz-som { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.9rem; min-height: 1.6em; }
-.luz { width: 16px; height: 16px; border-radius: 50%; background: #6b7280; opacity: 0.35; flex: none; }
+.luz-som { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--muted); }
+.luz { width: 14px; height: 14px; margin: 3px; border-radius: 50%; background: #6b7280; opacity: 0.35; flex: none; }
 .luz.acesa { opacity: 1; box-shadow: 0 0 10px 2px currentColor; }
-.som { margin-left: auto; font: 600 0.85rem var(--mono); color: var(--led-azul); }
-.bt.toque { margin-top: 10px; width: 100%; justify-content: center; }
+.som { font: 600 0.85rem var(--mono); color: var(--led-azul); }
+.bt.toque { margin: 0 12px 10px; width: calc(100% - 24px); justify-content: center; }
 .bt.toque.apertado { background: var(--fg); color: var(--bg); }
-.botoes { margin-top: 10px; }
-.botoes .nota { margin-bottom: 6px; }
-.cruz { display: grid; grid-template-columns: repeat(3, 2.6em); grid-template-rows: repeat(3, 2.2em); gap: 4px; justify-content: center; }
-.cruz button { border: 2px solid var(--fg); border-radius: 8px; background: var(--panel); cursor: pointer; font-size: 0.9rem;
+.botoes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 0 12px 10px; }
+.botoes[hidden] { display: none; }
+.botoes .nota { margin: 0; }
+.cruz { display: flex; gap: 4px; }
+.cruz button { width: 2.8em; height: 2.2em; border: 1px solid var(--fg); border-radius: 8px; background: var(--panel); cursor: pointer; font-size: 0.9rem;
                touch-action: none; user-select: none; }
 .cruz button:hover { border-color: var(--led-azul); color: var(--led-azul); }
 .cruz button.apertado { background: var(--fg); color: var(--bg); }
-.cruz .b-cima { grid-area: 1 / 2; } .cruz .b-esq { grid-area: 2 / 1; } .cruz .b-centro { grid-area: 2 / 2; }
-.cruz .b-dir { grid-area: 2 / 3; } .cruz .b-baixo { grid-area: 3 / 2; }
+.cruz .b-esq { order: 1; } .cruz .b-cima { order: 2; } .cruz .b-centro { order: 3; } .cruz .b-baixo { order: 4; } .cruz .b-dir { order: 5; }
 
 .tabela { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
 .tabela td { padding: 3px 4px; border-top: 1px solid var(--line); vertical-align: baseline; }
@@ -254,7 +284,7 @@ details.cartao[open] summary { margin-bottom: 8px; }
 .dica-grafico span.nome { color: var(--muted); font-family: var(--mono); }
 
 .motores { display: grid; gap: 6px; font-size: 0.88rem; }
-.motor { display: grid; grid-template-columns: 6.5em 1fr 3.2em; align-items: center; gap: 8px; }
+.motor { display: grid; grid-template-columns: 5.6em 1fr 2.4em; align-items: center; gap: 8px; }
 .motor b { font: 600 0.85rem var(--mono); }
 .barra { position: relative; height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
 .barra i { position: absolute; top: 0; bottom: 0; background: var(--led-azul); }
@@ -295,7 +325,6 @@ details.cartao[open] summary { margin-bottom: 8px; }
 .aba-painel { min-width: 0; }
 .aba-painel .fonte { max-height: min(62vh, 640px); }
 .grafico-bloco { margin-top: 14px; }
-.motores { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .medidas { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-bottom: 10px; }
 .medidas th { text-align: left; font-weight: 600; color: var(--muted); font-size: 0.75rem; padding: 4px 3px; }
 .medidas td { padding: 3px; }
@@ -320,19 +349,63 @@ kbd { font: 0.78rem var(--mono); border: 1px solid var(--line); border-bottom-wi
   .campo select, .campo input[type="number"] { padding: 7px 8px; }
   .marcar input { width: 20px; height: 20px; }
   .zoom button { width: 44px; height: 44px; }
-  .cruz { grid-template-columns: repeat(3, 3.4em); grid-template-rows: repeat(3, 3em); }
-  .fonte .nl.cod { width: 4em; }
+  .cruz button { width: 3em; height: 2.8em; }
+  .fonte .nl { width: 4em; }                      /* todas iguais: o recuo do Python tem que bater de uma linha para a outra */
+}
+@media (min-width: 601px) and (max-width: 760px) {      /* ao lado do código: sobra mais lugar para o que o robô está fazendo */
+  .vista-barra { grid-template-columns: auto minmax(0, 1fr) 118px auto; gap: 6px 14px; }
+  .vista-barra .lcd-moldura { width: 148px; }
+  .vista-barra .motor { grid-template-columns: 1em 1fr 2.2em; }
+  .motor .papel { display: none; }
 }
 @media (max-width: 600px) {
   .layout { padding-inline: 10px; gap: 12px; }
   .comandos { gap: 6px 8px; }
   .bt.principal { min-width: 0; }
-  .rotulo-vel { display: none; }                   /* o seletor mostra "1×": cabe o tempo e Opções na mesma linha */
-  .campo.onde { flex: 1 1 100%; display: grid; gap: 4px; }
-  .campo.onde select { width: 100%; min-width: 0; }
-  .vista-barra .estado { margin-left: 0; text-align: left; flex-basis: 100%; }
-  .lcd-moldura { max-width: 240px; }
+  .campo.onde { font-size: 0; gap: 0; }           /* o seletor já diz a pista: sem o rótulo cabe o botão dos desafios */
+  .campo.onde select { font-size: 0.95rem; }
+  .vista-barra { grid-template-columns: auto minmax(0, 1fr); padding: 8px 10px; }
+  .vista-barra .motores { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+  .vista-barra .motor { grid-template-columns: 1.2em 1fr 2.2em; }
+  .motor .papel { display: none; }
+  .vista-barra #btProxima { grid-column: 1 / -1; justify-content: center; }
+  .lcd-moldura { width: 140px; }
+  .comandos > .bt, .comandos-fim .bt { padding-inline: 13px; }
+  .desafio-num { display: none; }
   .menu { right: 0; max-width: calc(100vw - 20px); }
+}
+
+/* a trilha de desafios: a linha preta da pista com uma parada por desafio */
+.trilha { width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--line);
+          border-radius: 8px; background: var(--panel); color: var(--fg); overflow: auto; }
+.trilha::backdrop { background: rgba(0, 0, 0, 0.45); }
+.trilha-topo { position: sticky; top: 0; z-index: 2; display: flex; align-items: baseline; gap: 12px; padding: 12px 18px; background: var(--panel);
+               border-bottom: 1px solid var(--line); }
+.trilha-topo h2 { margin: 0; font: 700 1.3rem var(--placa); }
+.trilha-topo span { color: var(--muted); font-size: 0.92rem; }
+.trilha-topo .bt { margin-left: auto; }
+.trilha h3 { margin: 8px 18px 0; font: 700 1.05rem var(--placa); }
+.paradas { list-style: none; margin: 0; padding: 10px 14px 14px; }
+.parada { position: relative; }
+.parada::before { content: ""; position: absolute; left: 21px; top: 0; bottom: 0; width: 6px; background: var(--line); }
+.parada.feita::before { background: var(--fg); }
+.parada:first-child::before { top: 50%; } .parada:last-child::before { bottom: 50%; }
+.parada button { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%;
+                 padding: 5px 10px 5px 8px; border: 0; border-radius: 6px; background: transparent; text-align: left; cursor: pointer; }
+.parada button:hover:not(:disabled) .nome { text-decoration: underline; text-underline-offset: 3px; }
+.parada.atual button { background: color-mix(in srgb, var(--led-azul) 12%, transparent); }
+.parada button:disabled { cursor: not-allowed; }
+.marco { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--line);
+         background: var(--panel); font: 700 0.95rem var(--placa); }
+.feita .marco { background: var(--ok); border-color: var(--ok); color: var(--panel); }
+.aberta .marco { background: var(--led-azul); border-color: var(--led-azul); color: var(--panel); }
+.parada .nome { font-weight: 600; }
+.parada .detalhe { font-size: 0.86rem; color: var(--muted); }
+.trancada .nome, .trancada .marco { font-weight: 400; color: var(--muted); }
+@media (max-width: 600px) {
+  .parada button { grid-template-columns: 32px minmax(0, 1fr); gap: 0 12px; }
+  .marco { grid-row: 1 / 3; }
+  .parada .detalhe { grid-column: 2; }
 }
 
 /* janela do código dos extras */

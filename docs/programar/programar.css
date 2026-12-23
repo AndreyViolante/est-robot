@@ -109,6 +109,9 @@ body:not(.com-robo) .executar > .simular,
 body.com-robo .executar .envio .bt, body.com-robo .executar .bt.seta { background: #2f5bff; border-color: #2f5bff; }
 body:not(.com-robo) .executar > .simular:hover:not(:disabled),
 body.com-robo .executar .envio .bt:hover:not(:disabled), body.com-robo .executar .bt.seta:hover { background: #4a70ff; border-color: #4a70ff; }
+/* o simulador já roda este programa: o botão azul passa a ser o Executar dele */
+html.sim-igual body:not(.com-robo) .executar > .simular { background: transparent; border-color: #6d7589; }
+html.sim-igual body:not(.com-robo) .executar > .simular:hover:not(:disabled) { background: transparent; border-color: #fff; }
 /* Enviar e a setinha das outras opções de envio formam um botão dividido */
 .executar:has(.envio:not([hidden])) .menu-envio:not([hidden]) .bt.seta { margin-left: -9px; border-radius: 0 var(--raio) var(--raio) 0; }
 .executar:has(.menu-envio:not([hidden])) .envio .bt { border-radius: var(--raio) 0 0 var(--raio); }
@@ -200,6 +203,15 @@ body.com-robo .executar .bt.seta { border-left-color: rgba(255, 255, 255, 0.5); 
 .linha-erro { background: rgba(226, 54, 58, 0.16); }
 .CodeMirror-gutter-wrapper .linha-erro-num, .linha-erro-num { background: #d42f36; color: #fff !important; }
 .linha-erro-num .CodeMirror-linenumber { color: #fff; }
+/* o simulador ao lado: a linha que está rodando e os pontos de parada */
+.linha-rodando { background: color-mix(in srgb, var(--led-azul) 24%, transparent); box-shadow: inset 4px 0 var(--led-azul); }
+.linha-dentro { background: color-mix(in srgb, var(--led-azul) 9%, transparent); }
+html.sim-pausa #areaPython .CodeMirror-linenumber { cursor: pointer; }
+.linha-parada .CodeMirror-linenumber { background: #c4252b; color: #fff; }
+/* o bloco que está rodando: contorno, em vez do relevo do Blockly, que clareia o bloco e parece desligado */
+#blockly .blocklyHighlighted > .blocklyPath { filter: none; stroke: #ffb300; stroke-width: 5px; }
+.dica-pausa, html.sim-pausa .dica-atalhos { display: none; }
+html.sim-pausa .dica-pausa { display: inline; }
 
 /* sugestões do autocompletar (o show-hint do CodeMirror põe a lista no body, embaixo do cursor) */
 .CodeMirror-hints { position: absolute; z-index: 30; margin: 0; padding: 4px; list-style: none; overflow-y: auto;

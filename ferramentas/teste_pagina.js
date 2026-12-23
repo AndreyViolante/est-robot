@@ -342,9 +342,11 @@ async function main() {
     confere('o simulador do site abre e executa o exemplo', !/^0,0 s$/.test(relogio2.trim()), relogio2);
 
     // ---- gravar a pista em vídeo: baixa um mp4 (ou webm) com alguma coisa dentro
+    await pagina.click('#btOpcoes');
     await pagina.click('#btGravar');
-    await pagina.waitForTimeout(2000);
-    const [video] = await Promise.all([pagina.waitForEvent('download'), pagina.click('#btGravar')]);
+    await pagina.locator('#btPararVideo:not([disabled])').waitFor();          // só dá para parar depois que começou
+    await pagina.waitForTimeout(1000);
+    const [video] = await Promise.all([pagina.waitForEvent('download'), pagina.click('#btPararVideo')]);
     const arqVideo = path.join(os.tmpdir(), `video-teste-${process.pid}-${video.suggestedFilename()}`);
     await video.saveAs(arqVideo);
     const tamanho = fs.statSync(arqVideo).size;
@@ -352,16 +354,20 @@ async function main() {
             `${video.suggestedFilename()} ${tamanho} bytes`);
     fs.rmSync(arqVideo, {force: true});
 
-    // ---- um seletor só para a pista ou o desafio, e o menu Opções
+    // ---- o seletor da pista, a trilha de desafios e o menu Opções
     const grupos = await pagina.$$eval('#onde optgroup', gs => gs.map(g => g.label));
-    await pagina.selectOption('#onde', 'd:andar30');
+    await pagina.click('#btTrilha');
+    // livres: o 1º e o que veio no link do programa, mais acima
+    const trilha = await pagina.$$eval('#listaTrilha button', bs => ({abertos: bs.filter(b => !b.disabled).map(b => b.dataset.desafio), total: bs.length}));
+    await pagina.click('#listaTrilha [data-desafio="andar30"]');
     const noDesafio1 = await pagina.isVisible('#cartaoDesafio');
     await pagina.selectOption('#onde', 'p:oval');
     const naPista = await pagina.evaluate(() => ({cartao: !document.getElementById('cartaoDesafio').hidden,
                                                  pista: document.getElementById('pista').value, desafio: document.getElementById('desafio').value}));
-    confere('"Pista ou desafio": grupos, entra no desafio e volta para uma pista',
-            grupos.join('|') === 'Pistas para treinar|Arena da OBR|Feitas por você|Desafios' && noDesafio1
-            && !naPista.cartao && naPista.pista === 'oval' && naPista.desafio === '', JSON.stringify({grupos, noDesafio1, naPista}));
+    confere('pistas no seletor; a trilha diz quais desafios estão livres, entra no 1º e volta para uma pista',
+            grupos.join('|') === 'Pistas para treinar|Arena da OBR|Feitas por você' && noDesafio1
+            && trilha.abertos.join() === 'andar30,quadrado' && trilha.total === 16
+            && !naPista.cartao && naPista.pista === 'oval' && naPista.desafio === '', JSON.stringify({grupos, trilha, noDesafio1, naPista}));
     await pagina.click('#btOpcoes');
     const opcoes = await pagina.isVisible('#btZerar') && await pagina.isVisible('#somLigado');
     await pagina.keyboard.press('Escape');

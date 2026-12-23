@@ -82,8 +82,8 @@ Arraste o robô para a largada (a bolinha azul gira) e escolha a pista. Antes, m
 (roda, distância entre as rodas, posição dos sensores) e ajuste na aba **Medidas** do simulador. O simulador
 não tem escorregão, bateria fraca nem variação de luz: o teste final é sempre no robô.
 
-**Desafios:** escolha um desafio em "Pista ou desafio" (o mesmo campo das pistas, no grupo Desafios): o robô sai
-sempre da largada marcada e a página
+**Desafios:** o botão **Desafios** abre a trilha: os cumpridos, os abertos e, nos trancados, qual falta cumprir para
+abrir. O robô sai sempre da largada marcada e a página
 diz na hora se o aluno cumpriu ou por que não (parou longe, saiu da linha, bateu na caixa). São 15: os 6
 primeiros vão de andar e virar até seguir linha com falha; do 7 ao 9, cruzamentos, verde e obstáculo; do
 10 ao 13, os mais difíceis: volta rápida no oval (pede um seguidor proporcional), chegada na faixa
@@ -100,13 +100,14 @@ só. Para depurar, use "Próxima linha" ou um ponto de parada: o robô congela e
 variáveis ficam à mostra. Com "Minha pista" você monta a pista da sua escola; ela fica no navegador onde
 foi desenhada, e vai para outro computador pelo mesmo Salvar o progresso.
 
-**Como o simulador é organizado:** em cima, o que se usa o tempo todo (Executar, Reiniciar, Próxima linha e
-Velocidade) e o menu **Opções** (som, sensores com ruído, modo projetor, progresso e Professor). Logo
-abaixo, **Pista ou desafio**, um campo só com as pistas para treinar, as arenas da OBR, as pistas feitas por você e
-os desafios. Embaixo da pista ficam **Seguir o robô**, **Rastro**, **Gravar vídeo** e o que o robô está fazendo; as
-ferramentas de desenhar a pista ou montar a arena aparecem só quando servem. **Gravar vídeo** grava a pista (até 3
-minutos) e baixa um vídeo (mp4 no Chrome e no Edge) para o aluno mandar pelo WhatsApp ou para mostrar na aula.
-**Esconder o painel** tira a coluna da direita e deixa a pista maior.
+**Como o simulador é organizado:** em cima, uma barra só: Executar, Reiniciar, a velocidade, a **Pista** (as de
+treino, as arenas da OBR e as feitas por você), os **Desafios** e o menu **Opções** (som, sensores com ruído, modo
+projetor, seguir o robô, mostrar o caminho, gravar vídeo, progresso e Professor). Logo embaixo da pista ficam a tela, a
+luz e os motores do robô, o que ele está fazendo e **Próxima linha**. As ferramentas de desenhar a pista ou montar a
+arena aparecem só quando servem. **Gravar vídeo da pista** grava até 3 minutos e baixa um vídeo (mp4 no Chrome e no
+Edge) para o aluno mandar pelo WhatsApp ou para mostrar na aula. **Esconder** tira a coluna da direita e deixa a pista
+maior. Na página de programar, com o simulador ao lado do código, a linha (ou o bloco) que está rodando acende no
+próprio editor, e em Python clicar no número de uma linha faz o programa pausar nela.
 
 **Sem instalar nada:** a página [programar](https://andreyviolante.github.io/est-robot/programar/)
 roda no Chrome ou no Edge, inclusive em Chromebook: o aluno escreve em Python ou monta com blocos

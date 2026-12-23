@@ -780,6 +780,8 @@ async function criar(div, aoMudar) {
     },
     /** Mostra o bloco que gerou a linha (de um erro) e põe o aviso nele. */
     mostrarLinha: (linha, aviso) => mostrarBloco(atual.blocos[linha - 1], aviso),
+    /** Acende o bloco da linha que o simulador está rodando (0: nenhum). */
+    acenderLinha: linha => ws.highlightBlock((linha && atual.blocos[linha - 1]) || null),
     mostrarBloco,
     limparAvisos,
     redimensionar: () => Blockly.svgResize(ws),

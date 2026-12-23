@@ -19,25 +19,27 @@
 
 <main class="layout">
   <section class="palco" aria-label="Pista">
-    <!-- rodar o programa: o que se usa o tempo todo; as opções menos usadas ficam no menu Opções -->
+    <!-- uma barra só: rodar o programa e escolher onde ele roda; o resto fica no menu Opções -->
     <div class="comandos">
       <button id="btExecutar" class="bt principal" type="button" disabled>Executar</button>
       <button id="btReiniciar" class="bt" type="button" title="Volta o robô para a largada (tecla R)">Reiniciar</button>
-      <button id="btProxima" class="bt" type="button" disabled title="Executa até o programa chegar na próxima linha e pausa (tecla N)">Próxima linha</button>
-      <label class="campo"><span class="rotulo-vel">Velocidade</span>
-        <select id="velocidade" aria-label="Velocidade da simulação">
-          <option value="0.25">¼×</option>
-          <option value="0.5">½×</option>
-          <option value="1" selected>1×</option>
-          <option value="2">2×</option>
-          <option value="4">4×</option>
-          <option value="10">10×</option>
-        </select>
-      </label>
-      <span class="relogio" id="relogio" aria-label="Tempo simulado">0,0 s</span>
+      <select id="velocidade" class="velocidade" aria-label="Velocidade da simulação" title="Velocidade da simulação">
+        <option value="0.25">¼×</option>
+        <option value="0.5">½×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+        <option value="4">4×</option>
+        <option value="10">10×</option>
+      </select>
+      <div class="onde-linha">
+        <label class="campo onde">Pista <select id="onde"></select></label>
+        <button id="btTrilha" class="bt" type="button" aria-haspopup="dialog">Desafios <span class="conta" id="contaTrilha"></span></button>
+        <!-- os seletores de antes guardam o estado (app.js); quem escolhe é o seletor da pista e a trilha -->
+        <span hidden><select id="pista" tabindex="-1" aria-hidden="true"></select><select id="desafio" tabindex="-1" aria-hidden="true"></select></span>
+      </div>
       <span class="comandos-fim">
         <button id="btMostrarPainel" class="bt" type="button" hidden
-                title="Mostra de novo a tela do robô, o programa e os sensores">Mostrar o painel</button>
+                title="Mostra de novo o programa e os sensores">Mostrar o painel</button>
         <span class="menu-opcoes">
           <button id="btOpcoes" class="bt" type="button" aria-expanded="false" aria-controls="menuOpcoes">Opções ▾</button>
           <span class="menu" id="menuOpcoes">
@@ -45,6 +47,14 @@
             <label class="item marcar" title="A luz refletida varia alguns pontos a cada leitura e o giroscópio desvia um pouco, como num robô de verdade"><input type="checkbox" id="ruido"> Sensores com ruído</label>
             <button id="btProjetor" class="item" type="button" aria-pressed="false"
                     title="Letras e controles maiores, para a aula no projetor (fica guardado neste navegador)">Modo projetor</button>
+            <span class="separador" role="separator"></span>
+            <span class="grupo">Pista</span>
+            <label class="item marcar" title="A pista acompanha o robô, mais de perto"><input type="checkbox" id="lupa"> Seguir o robô de perto</label>
+            <label class="item marcar" title="Desenha o caminho que o robô fez"><input type="checkbox" id="rastro" checked> Mostrar o caminho do robô</label>
+            <button id="btLimparRastro" class="item" type="button">Apagar o caminho desenhado</button>
+            <button id="btLargada" class="item" type="button" title="Desfaz o que foi arrastado: o robô (e a caixa) voltam para onde a pista começa">Voltar o robô ao lugar da pista</button>
+            <button id="btGravar" class="item" type="button"
+                    title="Grava a pista num vídeo, até 3 minutos">Gravar vídeo da pista</button>
             <span class="separador" role="separator"></span>
             <button id="btSalvarProgresso" class="item" type="button"
                     title="Baixa um arquivo com os desafios cumpridos, a Minha pista, a Minha arena OBR e as medidas do robô">Salvar o progresso em arquivo</button>
@@ -59,65 +69,40 @@
       </span>
     </div>
 
-    <!-- onde o programa roda: uma pista para treinar ou um desafio (um seletor só) -->
-    <div class="onde-linha">
-      <label class="campo onde">Pista ou desafio <select id="onde"></select></label>
-      <button id="btLargada" class="bt pequeno" type="button" title="Volta o robô (e a caixa) para a posição original da pista">Largada original</button>
-      <!-- os seletores de antes guardam o estado (app.js); quem escolhe é o seletor de cima -->
-      <span hidden><select id="pista" tabindex="-1" aria-hidden="true"></select><select id="desafio" tabindex="-1" aria-hidden="true"></select></span>
-    </div>
-
     <section class="desafio" id="cartaoDesafio" hidden aria-labelledby="desafioTitulo">
-      <div class="desafio-topo"><span id="desafioNum">Desafio</span><span id="desafioProgresso"></span></div>
-      <h2 id="desafioTitulo"></h2>
-      <p id="desafioObjetivo"></p>
-      <p class="nota" id="desafioDica"></p>
-      <p class="desafio-status" id="desafioStatus"></p>
-      <p class="so-leitor" id="avisoDesafio" aria-live="polite"></p>
-      <p class="nota" id="linkDesafio" hidden></p>
-      <div class="desafio-acoes">
-        <button id="btProximoDesafio" class="bt pequeno" type="button" hidden>Próximo desafio</button>
-        <button id="btSairDesafio" class="bt pequeno" type="button">Sair do desafio</button>
-        <button id="btLinkDesafio" class="bt pequeno" type="button" hidden
-                title="O programa vai dentro do link: quem abrir vê o programa neste desafio">Copiar link do programa</button>
-        <span class="surpresa-opcoes" id="surpresaOpcoes" hidden>
-          <label class="campo">Arena nº <input type="number" id="sementeSurpresa" min="1" max="9999"
-                 aria-label="Número da arena do desafio surpresa (a turma toda pode usar o mesmo)"></label>
-          <button id="btSortearSurpresa" class="bt pequeno" type="button">Sortear outra surpresa</button>
+      <div class="desafio-topo">
+        <h2 id="desafioTitulo"></h2>
+        <span class="desafio-num" id="desafioNum">Desafio</span>
+        <span class="so-leitor" id="desafioProgresso"></span>
+        <span class="desafio-acoes">
+          <span class="surpresa-opcoes" id="surpresaOpcoes" hidden>
+            <label class="campo">Arena nº <input type="number" id="sementeSurpresa" min="1" max="9999"
+                   aria-label="Número da arena do desafio surpresa (a turma toda pode usar o mesmo)"></label>
+            <button id="btSortearSurpresa" class="bt pequeno" type="button">Sortear outra</button>
+          </span>
+          <button id="btLinkDesafio" class="bt pequeno" type="button" hidden
+                  title="Copia um link com o programa dentro: quem abrir vê o programa neste desafio">Copiar link</button>
+          <button id="btSairDesafio" class="bt pequeno" type="button">Sair do desafio</button>
         </span>
       </div>
+      <p id="desafioObjetivo"></p>
+      <details class="desafio-dica" id="desafioDicaBloco"><summary>Ver uma dica</summary><p id="desafioDica"></p></details>
+      <p class="so-leitor" id="avisoDesafio" aria-live="polite"></p>
+      <p class="nota" id="linkDesafio" hidden></p>
     </section>
 
     <section class="desafio obr" id="cartaoOBR" hidden aria-labelledby="obrTitulo">
-      <div class="desafio-topo"><span title="Visto de cima não dá para simular rampa, gangorra, lombada e passagem">Rodada da OBR · percurso com linha (manual 2026)</span><span id="obrTempo">5:00</span></div>
-      <h2 id="obrTitulo"><span id="obrPontos">0</span> pontos</h2>
+      <div class="desafio-topo">
+        <h2 id="obrTitulo"><span id="obrPontos">0</span> pontos</h2>
+        <span class="obr-tempo" id="obrTempo" title="Tempo que falta na rodada">5:00</span>
+        <span class="desafio-num" title="Visto de cima não dá para simular rampa, gangorra, lombada e passagem">Rodada da OBR (manual 2026)</span>
+        <span class="desafio-acoes">
+          <button id="btFalhaOBR" class="bt pequeno" type="button"
+                  title="Como o capitão da equipe: o robô volta ao último checkpoint e o programa recomeça">Falha de progresso</button>
+        </span>
+      </div>
       <p class="obr-conta" id="obrConta"></p>
-      <p class="desafio-status" id="obrStatus"></p>
-      <div class="desafio-acoes">
-        <button id="btFalhaOBR" class="bt pequeno" type="button"
-                title="Como o capitão da equipe: o robô volta ao último checkpoint e o programa recomeça">Falha de progresso</button>
-      </div>
     </section>
-
-    <!-- a pista e, colado nela, como ver (seguir o robô, rastro) e o que o robô está fazendo -->
-    <div class="vista">
-      <div class="quadro" id="quadro">
-        <canvas id="cena" aria-label="Pista vista de cima com o robô"></canvas>
-        <div class="zoom" role="group" aria-label="Aproximar a pista">
-          <button type="button" id="btMais" aria-label="Aproximar" title="Aproximar (no celular: dois dedos)">+</button>
-          <button type="button" id="btMenos" aria-label="Afastar" title="Afastar">−</button>
-          <button type="button" id="btTudo" aria-label="Ver a pista inteira" title="Ver a pista inteira" hidden>⤢</button>
-        </div>
-      </div>
-      <div class="vista-barra">
-        <label class="marcar" title="A pista acompanha o robô, mais de perto"><input type="checkbox" id="lupa"> Seguir o robô</label>
-        <label class="marcar" title="Desenha o caminho que o robô fez"><input type="checkbox" id="rastro" checked> Rastro</label>
-        <button id="btLimparRastro" class="bt pequeno" type="button">Limpar o rastro</button>
-        <button id="btGravar" class="bt pequeno" type="button" aria-pressed="false"
-                title="Grava a pista num vídeo (até 3 minutos); aperte de novo para parar e baixar">Gravar vídeo</button>
-        <span class="estado" id="estado" role="status">Carregando…</span>
-      </div>
-    </div>
 
     <!-- ferramentas da pista escolhida (Minha pista, arena sorteada, Minha arena OBR): aparecem só nela -->
     <div class="ferramentas-pista">
@@ -174,27 +159,46 @@
         <p class="erros-obr" id="errosOBR" hidden></p>
       </div>
     </div>
-    <details class="dica" id="dicaBloco"><summary>Dica</summary><p id="dica"></p></details>
-    <div class="avisos" id="avisos" hidden></div>
-  </section>
 
-  <aside class="painel">
-    <section class="cartao brick" aria-label="Tela, luz e som do robô">
-      <div class="cartao-topo">
-        <h2>Robô</h2>
-        <button id="btEsconderPainel" class="bt pequeno" type="button"
-                title="Esconde esta coluna (tela do robô, programa e sensores): a pista fica maior">Esconder o painel</button>
+    <!-- a pista e, colado nela, o robô por dentro: a tela, a luz, os motores e o que ele está fazendo -->
+    <div class="vista">
+      <div class="quadro" id="quadro">
+        <canvas id="cena" aria-label="Pista vista de cima com o robô"></canvas>
+        <div class="zoom" role="group" aria-label="Aproximar a pista">
+          <button type="button" id="btMais" aria-label="Aproximar" title="Aproximar (no celular: dois dedos)">+</button>
+          <button type="button" id="btMenos" aria-label="Afastar" title="Afastar">−</button>
+          <button type="button" id="btTudo" aria-label="Ver a pista inteira" title="Ver a pista inteira" hidden>⤢</button>
+        </div>
+        <span class="relogio" id="relogio" aria-label="Tempo simulado">0,0 s</span>
+        <button id="btPararVideo" class="bt gravando" type="button" hidden>Parar e baixar</button>
+        <!-- como terminou o desafio ou a rodada da OBR: grande, em cima da pista -->
+        <div class="resultado" id="resultado" hidden>
+          <div class="resultado-texto"><strong id="resultadoTitulo"></strong><span id="resultadoTexto"></span></div>
+          <div class="resultado-acoes">
+            <button id="btProximoDesafio" class="bt" type="button" hidden>Próximo desafio</button>
+            <button id="btTentarDeNovo" class="bt" type="button">Tentar de novo</button>
+          </div>
+        </div>
       </div>
-      <div class="lcd-moldura"><canvas id="lcd" width="256" height="128" aria-label="Tela do robô"></canvas></div>
-      <div class="luz-som">
-        <span class="luz" id="luz" aria-hidden="true"></span>
-        <span id="luzNome">luz apagada</span>
-        <span class="som" id="som" aria-live="off"></span>
-      </div>
-      <div id="motores" class="motores" aria-label="Motores"></div>
+      <section class="vista-barra" aria-label="Tela, luz e motores do robô">
+        <div class="lcd-moldura"><canvas id="lcd" width="256" height="128" aria-label="Tela do robô"></canvas></div>
+        <div class="fazendo">
+          <span class="estado" id="estado" role="status">Carregando…</span>
+          <span class="desafio-status" id="desafioStatus" hidden></span>
+          <span class="desafio-status" id="obrStatus" hidden></span>
+          <span class="luz-som">
+            <span class="luz" id="luz" aria-hidden="true"></span>
+            <span id="luzNome">luz apagada</span>
+            <span class="som" id="som" aria-live="off"></span>
+          </span>
+        </div>
+        <div id="motores" class="motores" aria-label="Motores"></div>
+        <button id="btProxima" class="bt pequeno" type="button" disabled
+                title="Executa até o programa chegar na próxima linha e pausa (tecla N)">Próxima linha</button>
+      </section>
       <button id="btToque" class="bt toque" type="button" hidden>Sensor de toque (segure)</button>
       <div class="botoes" id="botoes" hidden>
-        <p class="nota">Botões da controladora (segure):</p>
+        <span class="nota">Botões do robô (segure):</span>
         <div class="cruz">
           <button type="button" class="b-cima" data-botao="4" aria-label="Botão de cima">▲</button>
           <button type="button" class="b-esq" data-botao="1" aria-label="Botão da esquerda">◀</button>
@@ -203,14 +207,21 @@
           <button type="button" class="b-baixo" data-botao="5" aria-label="Botão de baixo">▼</button>
         </div>
       </div>
-    </section>
+    </div>
 
+    <details class="dica" id="dicaBloco"><summary>Dica</summary><p id="dica"></p></details>
+    <div class="avisos" id="avisos" hidden></div>
+  </section>
+
+  <aside class="painel">
     <section class="cartao abas-painel">
       <div class="abas" role="tablist" aria-label="O que ver do robô">
         <button type="button" role="tab" id="abaPrograma" data-aba="programa" aria-controls="painelPrograma" aria-selected="true">Programa</button>
         <button type="button" role="tab" id="abaSensores" data-aba="sensores" aria-controls="painelSensores" aria-selected="false">Sensores</button>
         <button type="button" role="tab" id="abaVariaveis" data-aba="variaveis" aria-controls="cartaoVariaveis" aria-selected="false" hidden>Variáveis</button>
         <button type="button" role="tab" id="abaMedidas" data-aba="medidas" aria-controls="medidas" aria-selected="false">Medidas</button>
+        <button id="btEsconderPainel" class="esconder" type="button"
+                title="Esconde esta coluna (programa e sensores): a pista fica maior">Esconder</button>
       </div>
 
       <div class="aba-painel" role="tabpanel" id="painelPrograma" aria-labelledby="abaPrograma">
@@ -260,6 +271,15 @@
       velocidade e os sensores variam com a luz: confira no robô antes da prova.</p>
   </details>
 </footer>
+
+<dialog class="trilha" id="janelaTrilha" aria-labelledby="tituloTrilha">
+  <div class="trilha-topo">
+    <h2 id="tituloTrilha">Desafios</h2>
+    <span id="resumoTrilha"></span>
+    <button class="bt pequeno" type="button" id="btFecharTrilha">Fechar</button>
+  </div>
+  <div id="listaTrilha"></div>
+</dialog>
 
 <dialog class="janela-codigo" id="janelaCodigo" aria-labelledby="tituloCodigo">
   <form id="formCodigo" method="dialog">
